@@ -240,6 +240,17 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 @keyframes recordPulse{50%{transform:scale(.82);opacity:.65}}
 @keyframes orbit{to{transform:rotate(360deg)}}
 @media(max-height:640px){.record-orbit{width:112px;height:112px;margin:8px auto}.record-toggle{width:86px;height:86px}.record-bars{margin:3px auto}}
+/* One continuous stationery backdrop across opening and reading. */
+.envelope-stage,.letter-page{background:#fcf7ef url('assets/envelope-closed.webp') center / 100% 100% no-repeat}
+.envelope-stage:before,.letter-page:before{content:'';display:block;position:absolute;inset:20% 0 16%;background:#fcf7ef;mask-image:linear-gradient(transparent,#000 8% 94%,transparent)}
+.envelope-stage .screen-frame,.letter-page .screen-frame{background:transparent;animation:none}
+.envelope-stage .envelope-border-art{display:none}
+.letter-page .screen-art{clip-path:inset(15% 7% 14%);transform-origin:center 75%}
+.letter-page.unfolding .screen-art{animation:paper-rise .95s cubic-bezier(.18,.75,.25,1) both}
+@keyframes paper-rise{from{clip-path:inset(69% 7% 14%);transform:perspective(850px) translateY(7%) rotateX(35deg)}to{clip-path:inset(15% 7% 14%);transform:none}}
+.letter-page.unfolding .letter-text-area,.letter-page.unfolding .letter-navigation{animation:ink-in .4s .65s both}
+@keyframes ink-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.letter-page.unfolding *{animation:none!important}}
 </style>
 </head>
 <body><main class="app layout-a" id="app"><div class="steps"><b id="step1">01 选封面</b><span class="line"></span><span id="step2">02 写封面</span></div><section class="intro"><span class="eyebrow" id="eyebrow">Choose a cover</span><h1 id="heading">先选一束花</h1><p id="subheading">选一张喜欢的贺卡，再写下属于你们的祝福。</p></section><div id="screen-select"><div class="templates" id="templates"></div><p class="feature" id="flower-note"></p><div class="bottom"><button class="primary" id="next" type="button">用这张封面，写祝福 →</button></div></div><div id="screen-write" hidden><div class="preview-area"><div class="preview-label">实时预览 · 输入后立即更新</div><div class="cover" id="write-cover"></div></div><div class="form"><div class="field"><label for="recipient">收信人 <small>选填</small></label><input id="recipient" maxlength="12" placeholder="例如：桃子，会自动加上“致”"></div><div class="field"><label>封面上的一句话 <small>必填</small></label><div class="choices" id="choices"></div><p class="helper">点一句直接使用，也可以写自己的话。</p><textarea id="message" maxlength="22" placeholder="写一句只属于她的祝福"></textarea><p class="helper" id="counter">0 / 22 字</p></div></div><div class="bottom"><button class="primary" id="done" type="button">保存封面，继续添加照片 →</button><button class="back" id="back" type="button">← 返回选封面</button></div></div>
@@ -384,7 +395,7 @@ function enterStory(start){
  $('#receiver-letter .scroll-hint').classList.remove('show');
  prepareVoice();
  showStage('story');
- const target=start==='envelope'||!photos.length?$('#receiver-envelope'):$('#receiver-photos');
+ $('#receiver-photos').hidden=!photos.length; const target=photos.length?$('#receiver-photos'):$('#receiver-cake');
  target.scrollIntoView({block:'start'});
 }
 function visibleStorySections(){return [...$('#receiver-story').querySelectorAll('.story-section')].filter(sec=>getComputedStyle(sec).display!=='none')}
@@ -473,7 +484,7 @@ $('#voice-next').onclick=()=>{if(recording)finishRecording();showStage('letter-f
 $('#letter-back').onclick=()=>showStage('voice-form');$('#letter-text').addEventListener('input',()=>{$('#letter-count').textContent=[...$('#letter-text').value].length+' / 300 字'});
 $('#start-preview').onclick=()=>{if(!$('#letter-text').value.trim()){alert('先写一段想对她说的话');$('#letter-text').focus();return}showStage('preview')};
 $('#open-card').onclick=()=>enterStory(photos.length?'photos':'envelope');
-$('#envelope-button').onclick=()=>{const stage=$('#receiver-envelope');if(stage.classList.contains('opened'))return;stage.classList.add('opened');clearTimeout(transitionTimer);const wait=matchMedia('(prefers-reduced-motion: reduce)').matches?80:ENVELOPE_OPEN_MS;transitionTimer=setTimeout(()=>{$('#receiver-story').classList.remove('scroll-locked');setStoryScroll($('#receiver-letter'),'smooth');requestAnimationFrame(paginateLetter)},wait)};
+$('#envelope-button').onclick=()=>{const stage=$('#receiver-envelope');if(stage.classList.contains('opened'))return;stage.classList.add('opened');clearTimeout(transitionTimer);const wait=matchMedia('(prefers-reduced-motion: reduce)').matches?80:ENVELOPE_OPEN_MS;transitionTimer=setTimeout(()=>{$('#receiver-story').classList.remove('scroll-locked');setStoryScroll($('#receiver-letter'),'instant');$('#receiver-letter').classList.remove('unfolding');void $('#receiver-letter').offsetWidth;$('#receiver-letter').classList.add('unfolding');requestAnimationFrame(paginateLetter)},wait)};
 $('#replay').onclick=()=>showStage('preview');
 document.querySelectorAll('[data-scroll-target]').forEach(btn=>btn.onclick=()=>{const target=$('#'+btn.dataset.scrollTarget);if(target)setStoryScroll(target,'smooth')});
 const story=$('#receiver-story');
