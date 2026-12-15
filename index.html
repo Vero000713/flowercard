@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>花园贺卡 · 封面制作</title>
 <style>
+@font-face{font-family:Caveat;src:url("assets/Caveat-Regular.ttf") format("truetype");font-display:swap}
 @import url('https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css');
 @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=Noto+Serif+SC:wght@400;500;600&display=swap');
 :root{font-family:'LXGW WenKai','Noto Serif SC',serif;color:#403a49;background:#f1eff1}*{box-sizing:border-box}body{margin:0}.app{max-width:490px;min-height:100dvh;margin:auto;background:#faf8f5;box-shadow:0 10px 50px #55485b15}.steps{display:flex;align-items:center;gap:11px;margin:0 24px 17px;font-size:12px;color:#8b838a}.variants button{flex:1;border:0;background:none;border-radius:11px;padding:9px 3px;color:#746c70;font:12px 'LXGW WenKai','Noto Serif SC';cursor:pointer}.variants button.active{background:white;color:#503d55;box-shadow:0 2px 9px #63505d19}.steps{display:flex;align-items:center;gap:11px;margin:0 24px 17px;font-size:12px;color:#8b838a}.steps b{color:#7d638b;font-weight:500}.line{height:1px;background:#ded7da;flex:1}.intro{padding:0 25px}.eyebrow{color:#907890;font:11px Georgia;letter-spacing:.25em;text-transform:uppercase}.intro h1{font-size:27px;font-weight:500;letter-spacing:.06em;margin:6px 0 8px}.intro p{font:13px/1.8 'LXGW WenKai','Noto Serif SC';color:#777075;margin:0}.templates{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:23px 20px 16px}.template{border:1px solid transparent;padding:4px;background:white;border-radius:10px;cursor:pointer;text-align:left;box-shadow:0 3px 17px #51424a0b}.template.selected{border-color:#9775a6;box-shadow:0 0 0 2px #b79cc855}.template img{width:100%;aspect-ratio:2/3;object-fit:fill;border-radius:5px;display:block}.template span{display:block;font-size:11px;padding:8px 3px 3px;white-space:nowrap}.feature{margin:0;padding:9px 25px 14px;font-size:13px;color:#696169}.feature strong{color:#554662}.preview-area{padding:12px 28px 20px}.preview-label{text-align:center;color:#8c7a86;font-size:11px;letter-spacing:.12em;margin-bottom:12px}.cover{position:relative;max-width:285px;margin:auto;box-shadow:0 14px 33px #58465b21;aspect-ratio:580/868;background:#fff}.cover img{width:100%;height:100%;display:block}.cover-message{position:absolute;top:69%;left:12%;right:12%;text-align:center;color:#4d354b;white-space:pre-line;font:500 clamp(12px,3.2vw,17px)/1.7 'LXGW WenKai','Noto Serif SC','Songti SC',SimSun,serif;letter-spacing:.04em;overflow-wrap:anywhere;max-height:18%;overflow:hidden}.cover-recipient{position:absolute;top:13.4%;width:100%;text-align:center;color:#50354c;font-size:12px;font-family:'LXGW WenKai','Noto Serif SC','Songti SC',SimSun,serif}.cover-sender{position:absolute;bottom:14.7%;width:100%;text-align:center;color:#50354c;font-size:11px;font-family:'LXGW WenKai','Noto Serif SC','Songti SC',SimSun,serif}.bottom{padding:14px 22px 24px;position:sticky;bottom:0;background:linear-gradient(transparent,#faf8f5 16%)}.primary{width:100%;background:#66506d;color:white;border:0;border-radius:14px;padding:15px;font:14px 'LXGW WenKai','Noto Serif SC';cursor:pointer}.back{border:0;background:none;font:13px 'LXGW WenKai','Noto Serif SC';color:#715d7b;padding:10px 0;cursor:pointer}.form{padding:36px 24px 6px}.field{margin-bottom:19px}.field label{display:block;font-size:13px;margin-bottom:8px}.field small{font-size:11px;color:#989098}.field input,.field textarea{width:100%;font:14px 'LXGW WenKai','Noto Serif SC';padding:12px 13px;border:1px solid #ded7da;border-radius:11px;background:#fff;color:#443548;outline:none}.field input:focus,.field textarea:focus{border-color:#947da0}.field textarea{resize:vertical;min-height:75px}.choices{display:grid;gap:8px}.choices button{border:1px solid #e3dce1;background:white;color:#564d57;border-radius:10px;padding:10px 12px;text-align:left;font:12px/1.6 'LXGW WenKai','Noto Serif SC';cursor:pointer}.choices button.active{border-color:#aa8eae;background:#f9f3fa}.helper{font-size:11px;color:#8b808b;line-height:1.6;margin:5px 0 12px}.empty{color:#a899a8}.layout-b{background:#f8f6fa}.layout-b .intro h1{color:#67587e}.layout-b .primary{background:#79658d}.layout-b .templates{grid-template-columns:1fr 1fr}.layout-b .template:last-child{grid-column:1/-1;width:48%;justify-self:center}.layout-b .preview-area{background:#f0ebf3;border-radius:23px;margin:10px 16px}.layout-c{background:#f8f8f3}.layout-c .primary{background:#63745e}.layout-c .variants button.active{color:#576a52}.layout-c .templates{grid-template-columns:1fr;gap:8px}.layout-c .template{display:flex;align-items:center;gap:15px;padding:6px}.layout-c .template img{width:70px;aspect-ratio:2/3}.layout-c .template span{font-size:14px}.layout-c .preview-area{padding-top:6px}.layout-c .intro h1{font-size:25px}@media(max-width:350px){.templates{gap:5px}.intro h1{font-size:23px}}
@@ -192,11 +193,58 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .voice-upload button{border:1px solid #d7c7da;background:#fffdf9;color:#715981;border-radius:18px;padding:8px 11px;font:12px 'LXGW WenKai','Noto Serif SC',serif;cursor:pointer}
 .voice-upload #voice-file-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .voice-upload #voice-remove{padding:6px 10px;font-size:17px}
+
+/* The envelope artwork is composed in layers: the flower border never moves. */
+.envelope-stage .screen-frame{background:#fdf8f3}
+.envelope-border-art{z-index:0;mask-image:linear-gradient(to bottom,#000 0 14%,transparent 23% 77%,#000 87% 100%);pointer-events:none}
+.envelope-stage .closed-art,.envelope-stage .opened-art{
+ z-index:1;mask-image:radial-gradient(ellipse 52% 41% at 50% 49%,#000 75%,transparent 100%);
+ transform:none!important;filter:none!important;clip-path:none!important;
+ transition:opacity .8s ease!important;animation:none!important;pointer-events:none
+}
+.envelope-stage .closed-art{opacity:1!important}
+.envelope-stage.opened .closed-art{opacity:0!important}
+.envelope-stage .opened-art{opacity:0!important}
+.envelope-stage.opened .opened-art{opacity:1!important}
+.envelope-stage .letter-title,.envelope-stage .open-instruction{z-index:3}
+.envelope-stage .envelope-hit{z-index:4}
+/* An invitation to turn a page has its own space below the writing. */
+.letter-text-area{left:18%;top:25%;width:64%;height:52%;padding:1% 1%;font-size:clamp(16px,4.4cqw,19px);line-height:1.72}
+.letter-navigation{top:79%;bottom:auto;left:16%;right:16%;gap:7px;justify-content:space-between;background:rgba(255,251,246,.88);border-radius:24px;padding:4px 6px;font:12px 'LXGW WenKai','Noto Serif SC',serif}
+.letter-navigation button{width:auto;height:36px;min-width:80px;padding:0 10px;border-radius:20px;font:12px 'LXGW WenKai','Noto Serif SC',serif}
+.letter-navigation span{white-space:nowrap}
+.cake-stage{flex-direction:column}
+.cake-greeting{position:absolute;top:12%;left:0;right:0;z-index:2;text-align:center;color:#674560}
+.cake-greeting div{font:500 clamp(28px,7vw,39px)/1.4 'LXGW WenKai','Noto Serif SC',serif;letter-spacing:.19em}
+.cake-greeting span{display:block;margin-top:2px;font:italic clamp(36px,10vw,58px)/1.2 'Caveat',cursive;color:#896891}
+.cake-stage .story-cake{margin-top:9%}
+.record-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-height:0;max-height:540px;margin:10px 0 12px;padding:25px 16px;border:1px solid #e8dce7;border-radius:24px;background:radial-gradient(circle at 50% 44%,#fffefa 12%,#f9eff7 75%,#f7f1f5 100%);box-shadow:0 12px 32px #745b7520;text-align:center;overflow:hidden}
+.record-card:before,.record-card:after{content:'✿';position:absolute;color:#dccddd;font-size:25px;opacity:.55}
+.record-card:before{top:8%;left:10%}.record-card:after{bottom:9%;right:10%}
+.record-eyebrow{font:11px Georgia,serif;letter-spacing:.25em;color:#a38baa}
+.record-orbit{position:relative;display:grid;place-items:center;width:140px;height:140px;margin:clamp(15px,4dvh,30px) auto 5px}
+.record-orbit:before,.record-orbit:after{content:'';position:absolute;border:1px solid #ddcbdc;border-radius:50%;inset:8px}
+.record-orbit:after{inset:0;border-style:dashed;opacity:.55}
+.record-toggle{position:relative;z-index:2;display:grid;place-items:center;width:104px;height:104px;border:1px solid #c9aac9;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff,#f5e5f0);box-shadow:0 10px 22px #8a678a36;color:#8b668f;cursor:pointer}
+.record-dot{width:24px;height:24px;border-radius:50%;background:#b781a6;box-shadow:0 0 0 8px #b781a626}
+.record-card.recording .record-dot{border-radius:5px;animation:recordPulse 1.1s ease-in-out infinite}
+.record-card.recording .record-orbit:after{animation:orbit 9s linear infinite}
+.record-state{min-height:23px;font-size:15px;color:#644c69}
+.record-timer{margin-top:8px;font:28px Georgia,serif;color:#5d4868}
+.record-timer span{font-size:13px;color:#a89aab}
+.record-bars{display:flex;align-items:center;justify-content:center;gap:3px;height:38px;margin:10px auto}
+.record-bars i{width:3px;height:var(--h);border-radius:3px;background:#c5aaca;opacity:.75}
+.record-card.recording .record-bars i{animation:wavePulse .8s ease-in-out infinite alternate;animation-delay:var(--d)}
+#record-preview{width:min(100%,300px);height:34px;margin:4px 0 10px}
+.record-redo{border:0;background:none;color:#846b8c;font:13px 'LXGW WenKai','Noto Serif SC',serif;text-decoration:underline;cursor:pointer}
+@keyframes recordPulse{50%{transform:scale(.82);opacity:.65}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@media(max-height:640px){.record-orbit{width:112px;height:112px;margin:8px auto}.record-toggle{width:86px;height:86px}.record-bars{margin:3px auto}}
 </style>
 </head>
 <body><main class="app layout-a" id="app"><div class="steps"><b id="step1">01 选封面</b><span class="line"></span><span id="step2">02 写封面</span></div><section class="intro"><span class="eyebrow" id="eyebrow">Choose a cover</span><h1 id="heading">先选一束花</h1><p id="subheading">选一张喜欢的贺卡，再写下属于你们的祝福。</p></section><div id="screen-select"><div class="templates" id="templates"></div><p class="feature" id="flower-note"></p><div class="bottom"><button class="primary" id="next" type="button">用这张封面，写祝福 →</button></div></div><div id="screen-write" hidden><div class="preview-area"><div class="preview-label">实时预览 · 输入后立即更新</div><div class="cover" id="write-cover"></div></div><div class="form"><div class="field"><label for="recipient">收信人 <small>选填</small></label><input id="recipient" maxlength="12" placeholder="例如：桃子，会自动加上“致”"></div><div class="field"><label>封面上的一句话 <small>必填</small></label><div class="choices" id="choices"></div><p class="helper">点一句直接使用，也可以写自己的话。</p><textarea id="message" maxlength="22" placeholder="写一句只属于她的祝福"></textarea><p class="helper" id="counter">0 / 22 字</p></div></div><div class="bottom"><button class="primary" id="done" type="button">保存封面，继续添加照片 →</button><button class="back" id="back" type="button">← 返回选封面</button></div></div>
 <section id="photo-form" class="flow" hidden>
- <div class="flow-head"><button type="button" id="photo-back" class="back">← 返回封面</button><span>03 / 05</span></div>
+ <div class="flow-head"><button type="button" id="photo-back" class="back">← 返回封面</button><span>03 / 06</span></div>
  <h1>放进你们的照片</h1><p>最多四张，预览时会逐张出现。</p>
  <input id="photo-input" type="file" accept="image/*" multiple hidden aria-label="选择照片">
  <div class="preview-label">照片排版预览</div><div class="photo-preview-page"><div id="photo-preview" class="photo-scene count-0"></div></div>
@@ -205,7 +253,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
  <div class="bottom"><button id="to-cake-form" type="button" class="primary">下一步，挑个蛋糕 →</button></div>
 </section>
 <section id="cake-form" class="flow cake-flow" hidden>
- <div class="flow-head"><button type="button" id="cake-back" class="back">← 返回照片</button><span>04 / 05</span></div>
+ <div class="flow-head"><button type="button" id="cake-back" class="back">← 返回照片</button><span>04 / 06</span></div>
  <h1>挑一个喜欢的蛋糕</h1><p>左右滑动挑选，上面会实时显示你选中的蛋糕。</p>
  <div class="cake-preview" id="cake-preview">
   <div class="cake-halo" aria-hidden="true"></div>
@@ -216,12 +264,26 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <div class="cake-strip-head"><span>选择蛋糕</span><small>左右滑动 · 共 10 款</small></div>
   <div class="cake-strip" id="cake-strip" role="listbox" aria-label="选择蛋糕"></div>
  </div>
- <div class="bottom"><button id="cake-next" type="button" class="primary">下一步，写给她的话 →</button></div>
+ <div class="bottom"><button id="cake-next" type="button" class="primary">下一步，录下你的声音 →</button></div>
+</section>
+<section id="voice-form" class="flow voice-flow" hidden>
+ <div class="flow-head"><button type="button" id="voice-back" class="back">← 返回蛋糕</button><span>05 / 06</span></div>
+ <h1>留下一段声音</h1><p>亲口说一句祝福，她会在信的最后听见。最多录一分钟，也可以跳过。</p>
+ <div class="record-card" id="record-card">
+  <div class="record-eyebrow">A VOICE FOR YOU</div>
+  <div class="record-orbit"><button id="record-toggle" class="record-toggle" type="button" aria-label="开始录音"><span class="record-dot"></span></button><span class="record-glow" aria-hidden="true"></span></div>
+  <div class="record-state" id="record-state">轻触花心，开始录音</div>
+  <div class="record-timer" id="record-timer">00:00 <span>/ 01:00</span></div>
+  <div class="record-bars" aria-hidden="true"></div>
+  <audio id="record-preview" controls hidden preload="metadata"></audio>
+  <button id="record-redo" class="record-redo" type="button" hidden>重新录制</button>
+ </div>
+ <div class="bottom"><button id="voice-next" type="button" class="primary">下一步，写一封信 →</button></div>
 </section>
 <section id="letter-form" class="flow" hidden>
- <div class="flow-head"><button type="button" id="letter-back" class="back">← 返回挑蛋糕</button><span>05 / 05</span></div>
+ <div class="flow-head"><button type="button" id="letter-back" class="back">← 返回录音</button><span>06 / 06</span></div>
  <h1>写一封小小的信</h1><p>她看完照片，就会收到这封信。</p>
- <textarea id="letter-text" class="letter-input" placeholder="写下想对她说的话……" maxlength="300"></textarea><p id="letter-count" class="letter-count">0 / 300 字</p><div class="voice-upload"><input id="voice-input" type="file" accept="audio/*" hidden><button id="voice-upload-button" type="button">＋ 上传一段语音（选填）</button><span id="voice-file-name" aria-live="polite"></span><button id="voice-remove" type="button" hidden aria-label="移除语音">×</button></div>
+ <textarea id="letter-text" class="letter-input" placeholder="写下想对她说的话……" maxlength="300"></textarea><p id="letter-count" class="letter-count">0 / 300 字</p>
  <div class="bottom"><button id="start-preview" type="button" class="primary">预览完整贺卡 →</button></div>
 </section>
 <section id="receiver-cover" class="receiver" hidden><div class="receiver-cover-art" id="receiver-cover-art"></div><button id="open-card" class="receiver-action" type="button">打开贺卡</button></section>
@@ -230,9 +292,10 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
  <div id="photo-scene" class="photo-scene"></div>
   <button class="scroll-hint" type="button" data-scroll-target="receiver-cake" aria-label="向下滑动查看蛋糕">向下滑动<span class="scroll-arrow" aria-hidden="true">↓</span></button>
 </section>
-<section id="receiver-cake" class="receiver cake-stage story-section" aria-label="生日蛋糕"><div class="story-cake" id="story-cake"><img id="story-cake-img" src="assets/cake-01.webp" alt="玫瑰奶油蛋糕"></div><button class="scroll-hint show" type="button" data-scroll-target="receiver-envelope" aria-label="向下滑动查看信封">向下滑动<span class="scroll-arrow" aria-hidden="true">↓</span></button></section>
+<section id="receiver-cake" class="receiver cake-stage story-section" aria-label="生日蛋糕"><div class="cake-greeting"><div>生日快乐</div><span>Happy Birthday</span></div><div class="story-cake" id="story-cake"><img id="story-cake-img" src="assets/cake-01.webp" alt="玫瑰奶油蛋糕"></div><button class="scroll-hint show" type="button" data-scroll-target="receiver-envelope" aria-label="向下滑动查看信封">下一页<span class="scroll-arrow" aria-hidden="true">↓</span></button></section>
 <section id="receiver-envelope" class="receiver envelope-stage story-section">
  <div class="screen-frame">
+  <img class="screen-art envelope-border-art" src="assets/envelope-closed.webp" alt="">
   <div class="letter-title">有一封信给你</div><div class="open-instruction">轻触拆开</div><img class="screen-art closed-art" src="assets/envelope-closed.webp" alt="有一封信给你">
   <img class="screen-art opened-art" src="assets/envelope-open.webp" alt="写给你的话">
   <button id="envelope-button" type="button" class="envelope-hit" aria-label="拆开信封"></button>
@@ -242,7 +305,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
  <div class="screen-frame">
   <img class="screen-art" src="assets/letter-paper.webp" alt="只想告诉你">
   <div class="letter-text-area" id="letter-copy"></div>
-  <div class="letter-navigation" id="letter-navigation" hidden><button type="button" id="letter-prev" aria-label="上一页">‹</button><span id="letter-page-count">1 / 1</span><button type="button" id="letter-next" aria-label="下一页">›</button></div>
+  <div class="letter-navigation" id="letter-navigation" hidden><button type="button" id="letter-prev" aria-label="上一页">‹ 上一页</button><span id="letter-page-count">1 / 1</span><button type="button" id="letter-next" aria-label="下一页">下一页 ›</button></div>
   <button id="replay" class="replay-btn" type="button">再看一次</button>
  </div>
  <button class="scroll-hint" type="button" data-scroll-target="receiver-voice" aria-label="向下滑动查看语音">向下滑动<span class="scroll-arrow" aria-hidden="true">↓</span></button>
@@ -304,8 +367,8 @@ function showStage(stage){
  document.querySelector('.intro').hidden=stage!=='cover';
  $('#screen-select').hidden=stage!=='cover'||page!==0;
  $('#screen-write').hidden=stage!=='cover'||page!==1;
- const panel={photos:'photo-form','cake-form':'cake-form','letter-form':'letter-form',preview:'receiver-cover',story:'receiver-story'}[stage]||'';
- ['photo-form','cake-form','letter-form','receiver-cover','receiver-story'].forEach(id=>$('#'+id).hidden=id!==panel);
+ const panel={photos:'photo-form','cake-form':'cake-form','voice-form':'voice-form','letter-form':'letter-form',preview:'receiver-cover',story:'receiver-story'}[stage]||'';
+ ['photo-form','cake-form','voice-form','letter-form','receiver-cover','receiver-story'].forEach(id=>$('#'+id).hidden=id!==panel);
  if(stage==='photos')renderPhotos();
  if(stage==='cake-form')renderCakes();
  if(stage==='preview')$('#receiver-cover-art').innerHTML='<div class="cover">'+cover()+'</div>';
@@ -403,9 +466,11 @@ $('#photo-input').onchange=e=>{
 $('#photo-list').onclick=e=>{if(e.target.closest('[data-add]')){$('#photo-input').click();return}const b=e.target.closest('[data-remove]');if(!b)return;const [removed]=photos.splice(Number(b.dataset.remove),1);URL.revokeObjectURL(removed.url);renderPhotos()};
 $('#to-cake-form').onclick=()=>showStage('cake-form');
 $('#cake-back').onclick=()=>showStage('photos');
-$('#cake-next').onclick=()=>showStage('letter-form');
+$('#cake-next').onclick=()=>showStage('voice-form');
 $('#cake-strip').addEventListener('click',e=>{const b=e.target.closest('[data-cake]');if(!b)return;selectedCake=Number(b.dataset.cake);renderCakes()});
-$('#letter-back').onclick=()=>showStage('cake-form');$('#letter-text').addEventListener('input',()=>{$('#letter-count').textContent=[...$('#letter-text').value].length+' / 300 字'});
+$('#voice-back').onclick=()=>showStage('cake-form');
+$('#voice-next').onclick=()=>{if(recording)finishRecording();showStage('letter-form')};
+$('#letter-back').onclick=()=>showStage('voice-form');$('#letter-text').addEventListener('input',()=>{$('#letter-count').textContent=[...$('#letter-text').value].length+' / 300 字'});
 $('#start-preview').onclick=()=>{if(!$('#letter-text').value.trim()){alert('先写一段想对她说的话');$('#letter-text').focus();return}showStage('preview')};
 $('#open-card').onclick=()=>enterStory(photos.length?'photos':'envelope');
 $('#envelope-button').onclick=()=>{const stage=$('#receiver-envelope');if(stage.classList.contains('opened'))return;stage.classList.add('opened');clearTimeout(transitionTimer);const wait=matchMedia('(prefers-reduced-motion: reduce)').matches?80:ENVELOPE_OPEN_MS;transitionTimer=setTimeout(()=>{$('#receiver-story').classList.remove('scroll-locked');setStoryScroll($('#receiver-letter'),'smooth');requestAnimationFrame(paginateLetter)},wait)};
@@ -453,15 +518,45 @@ addEventListener('keydown',e=>{
  else if(e.key==='ArrowUp'||e.key==='PageUp'){if(stepStory(-1))e.preventDefault()}
 });
  const voiceCard=document.querySelector('.voice-card'),voiceBtn=$('#voice-play'),voiceAudio=$('#voice-audio'),voiceWave=$('#voice-wave'),voiceTime=$('#voice-time'),voiceTotal=$('#voice-total'),voiceBar=$('#voice-progress-bar');
- let voiceUrl=null;
+ let voiceUrl=null,recorder=null,recordStream=null,recording=false,recordSeconds=0,recordTimer=null;
  if(voiceWave)voiceWave.innerHTML=Array.from({length:30},(_,i)=>`<i style="--h:${[35,62,45,80,52,90,40,70,55,85][i%10]}%;--d:${(i%7)*.08}s"></i>`).join('');
+ $('#record-card .record-bars').innerHTML=Array.from({length:29},(_,i)=>`<i style="--h:${[22,48,35,75,44,92,52,68,32][i%9]}%;--d:${(i%8)*.08}s"></i>`).join('');
  function fmtVoice(s){if(!Number.isFinite(s))return '0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
  function renderVoice(){voiceBar.style.width=(voiceAudio.duration?Math.min(100,voiceAudio.currentTime/voiceAudio.duration*100):0)+'%';voiceTime.textContent=fmtVoice(voiceAudio.currentTime);voiceTotal.textContent=fmtVoice(voiceAudio.duration)}
- function stopVoice(){voiceAudio.pause();voiceAudio.currentTime=0;voiceCard.classList.remove('playing');voiceBtn.setAttribute('aria-label','播放语音');voiceBtn.querySelector('.voice-play-icon').textContent='▶';renderVoice()}
- function prepareVoice(){stopVoice();voiceAudio.src=voiceUrl||'';voiceAudio.load();renderVoice()}
- $('#voice-upload-button').onclick=()=>$('#voice-input').click();
- $('#voice-input').onchange=e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith('audio/')){alert('请选择音频文件');return}if(voiceUrl)URL.revokeObjectURL(voiceUrl);voiceUrl=URL.createObjectURL(file);$('#voice-file-name').textContent=file.name;$('#voice-remove').hidden=false;$('#voice-upload-button').textContent='更换语音';prepareVoice()};
- $('#voice-remove').onclick=()=>{stopVoice();voiceAudio.removeAttribute('src');voiceAudio.load();if(voiceUrl)URL.revokeObjectURL(voiceUrl);voiceUrl=null;$('#voice-input').value='';$('#voice-file-name').textContent='';$('#voice-remove').hidden=true;$('#voice-upload-button').textContent='＋ 上传一段语音（选填）'};
+ function stopVoice(){voiceAudio.pause();try{voiceAudio.currentTime=0}catch(e){}voiceCard.classList.remove('playing');voiceBtn.setAttribute('aria-label','播放语音');voiceBtn.querySelector('.voice-play-icon').textContent='▶';renderVoice()}
+ function prepareVoice(){stopVoice();if(voiceUrl)voiceAudio.src=voiceUrl;else voiceAudio.removeAttribute('src');voiceAudio.load();renderVoice()}
+ function renderRecordTime(){$('#record-timer').firstChild.textContent=String(Math.floor(recordSeconds/60)).padStart(2,'0')+':'+String(recordSeconds%60).padStart(2,'0')+' '}
+ async function startRecording(){
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$('#record-state').textContent='当前浏览器不支持录音，可以直接跳过';return}
+  try{
+   recordStream=await navigator.mediaDevices.getUserMedia({audio:true});
+   const options=['audio/webm;codecs=opus','audio/mp4'].find(type=>MediaRecorder.isTypeSupported(type));
+   recorder=new MediaRecorder(recordStream,options?{mimeType:options}:undefined);
+   const chunks=[];
+   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+   recorder.onstop=()=>{
+    recordStream?.getTracks().forEach(track=>track.stop());recordStream=null;
+    if(!chunks.length)return;
+    if(voiceUrl)URL.revokeObjectURL(voiceUrl);
+    voiceUrl=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType||chunks[0].type}));
+    const preview=$('#record-preview');preview.src=voiceUrl;preview.hidden=false;
+    $('#record-redo').hidden=false;$('#record-state').textContent='录好了，先听听看';
+    prepareVoice();
+   };
+   recordSeconds=0;renderRecordTime();recorder.start();
+   recording=true;$('#record-card').classList.add('recording');$('#record-state').textContent='正在录音，再轻触结束';$('#record-toggle').setAttribute('aria-label','结束录音');
+   $('#record-preview').hidden=true;$('#record-redo').hidden=true;
+   recordTimer=setInterval(()=>{recordSeconds++;renderRecordTime();if(recordSeconds>=60)finishRecording()},1000);
+  }catch(e){$('#record-state').textContent='没有获得麦克风权限，可检查设置后重试或跳过';recordStream?.getTracks().forEach(track=>track.stop());recordStream=null}
+ }
+ function finishRecording(){
+  if(!recording)return;
+  recording=false;clearInterval(recordTimer);recordTimer=null;$('#record-card').classList.remove('recording');
+  $('#record-toggle').setAttribute('aria-label','重新开始录音');$('#record-state').textContent='正在保存录音…';
+  if(recorder?.state!=='inactive')recorder.stop();
+ }
+ $('#record-toggle').onclick=()=>recording?finishRecording():startRecording();
+ $('#record-redo').onclick=()=>{stopVoice();$('#record-preview').pause();$('#record-preview').removeAttribute('src');$('#record-preview').load();$('#record-preview').hidden=true;$('#record-redo').hidden=true;if(voiceUrl)URL.revokeObjectURL(voiceUrl);voiceUrl=null;$('#record-state').textContent='轻触花心，重新录制';recordSeconds=0;renderRecordTime()};
  voiceAudio.onloadedmetadata=renderVoice;voiceAudio.ontimeupdate=renderVoice;voiceAudio.onended=()=>{voiceCard.classList.remove('playing');voiceBtn.setAttribute('aria-label','播放语音');voiceBtn.querySelector('.voice-play-icon').textContent='▶';renderVoice()};
  voiceBtn.onclick=()=>{if(!voiceUrl)return;if(voiceAudio.paused){if(voiceAudio.ended)voiceAudio.currentTime=0;voiceAudio.play().then(()=>{voiceCard.classList.add('playing');voiceBtn.setAttribute('aria-label','暂停语音');voiceBtn.querySelector('.voice-play-icon').textContent='❚❚'}).catch(()=>{})}else{voiceAudio.pause();voiceCard.classList.remove('playing');voiceBtn.setAttribute('aria-label','播放语音');voiceBtn.querySelector('.voice-play-icon').textContent='▶'}};
  let letterPages=[],letterPage=0;
