@@ -79,20 +79,51 @@ html.story-mode{scroll-snap-type:y proximity}
 .voice-progress span{display:block;width:0;height:100%;border-radius:4px;background:linear-gradient(90deg,#b79bc6,#7a608c);transition:width .2s linear}
 .voice-foot{margin-top:22px;color:#a08ea5;font-family:'LXGW WenKai','Noto Serif SC',serif;font-size:11px;letter-spacing:.2em}
 @media(max-height:600px){.voice-page{padding:16px 20px 40px}.voice-card{padding:22px 22px 20px}.voice-wave{margin:14px auto 10px}.voice-card h2{margin:8px 0 6px}.voice-sub{margin-bottom:14px}}
+/* Cake picker */
+.cake-preview{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:6px 0 16px;padding:18px 16px 14px;min-height:clamp(225px,38dvh,325px);border-radius:22px;background:radial-gradient(circle at 50% 58%,#fff9fb 0%,#f9eff6 55%,#f3e8f1 100%);border:1px solid #f0e2ea;overflow:hidden}
+.cake-halo{position:absolute;left:50%;top:46%;width:66%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 0%,#f4e4ec 55%,transparent 72%);transform:translate(-50%,-50%);opacity:.9}
+.cake-preview img{position:relative;z-index:1;width:min(74%,265px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 16px 22px #7e61752e);animation:cakeIn .42s ease both}
+.cake-preview img.swap{animation:cakeIn .42s ease both}
+@keyframes cakeIn{from{opacity:.2;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.cake-preview-name{position:relative;z-index:1;margin-top:8px;font-size:14px;letter-spacing:.1em;color:#6a5375}
+.cake-picker{margin-top:auto}
+.cake-strip-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 9px;color:#65596b;font-size:13px}
+.cake-strip-head small{font-size:11px;color:#a293a4;letter-spacing:.04em}
+.cake-strip{display:flex;gap:10px;overflow-x:auto;margin:0 -24px;padding:4px 24px 14px;scroll-snap-type:x proximity;scrollbar-width:none}
+.cake-strip::-webkit-scrollbar{display:none}
+.cake-option{position:relative;flex:0 0 82px;padding:6px 6px 8px;border:1px solid #eadfe8;border-radius:14px;background:#fffdfb;cursor:pointer;text-align:center;scroll-snap-align:center;transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.cake-option img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:9px}
+.cake-option span{display:block;margin-top:5px;font-size:10px;line-height:1.35;color:#7b6b80;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cake-option.selected{border-color:#9775a6;box-shadow:0 0 0 2px #b79cc855,0 6px 15px #705c7a1f;transform:translateY(-2px)}
+.cake-option.selected span{color:#59425f}
 </style>
 </head>
 <body><main class="app layout-a" id="app"><header class="top"><div class="brand">花园来信 <span aria-hidden="true">✿</span></div><button class="close" type="button" aria-label="关闭" onclick="alert('这是封面设计预览')">×</button></header><div class="steps"><b id="step1">01 选封面</b><span class="line"></span><span id="step2">02 写封面</span></div><section class="intro"><span class="eyebrow" id="eyebrow">Choose a cover</span><h1 id="heading">先选一束花</h1><p id="subheading">选一张喜欢的贺卡，再写下属于你们的祝福。</p></section><div id="screen-select"><div class="templates" id="templates"></div><p class="feature" id="flower-note"></p><div class="bottom"><button class="primary" id="next" type="button">用这张封面，写祝福 →</button></div></div><div id="screen-write" hidden><div class="preview-area"><div class="preview-label">实时预览 · 输入后立即更新</div><div class="cover" id="write-cover"></div></div><div class="form"><div class="field"><label for="recipient">收信人 <small>选填</small></label><input id="recipient" maxlength="12" placeholder="例如：桃子，会自动加上“致”"></div><div class="field"><label>封面上的一句话 <small>必填</small></label><div class="choices" id="choices"></div><p class="helper">点一句直接使用，也可以写自己的话。</p><textarea id="message" maxlength="22" placeholder="写一句只属于她的祝福"></textarea><p class="helper" id="counter">0 / 22 字</p></div></div><div class="bottom"><button class="primary" id="done" type="button">保存封面，继续添加照片 →</button><button class="back" id="back" type="button">← 返回选封面</button></div></div>
 <section id="photo-form" class="flow" hidden>
- <div class="flow-head"><button type="button" id="photo-back" class="back">← 返回封面</button><span>03 / 04</span></div>
+ <div class="flow-head"><button type="button" id="photo-back" class="back">← 返回封面</button><span>03 / 05</span></div>
  <h1>放进你们的照片</h1><p>最多四张，预览时会逐张出现。</p>
  <input id="photo-input" type="file" accept="image/*" multiple hidden aria-label="选择照片">
  <div class="preview-label">照片排版预览</div><div class="photo-preview-page"><div id="photo-preview" class="photo-scene count-0"></div></div>
  <div class="photo-slots-label">上传照片 <span id="photo-count">0 / 4</span></div><div id="photo-list" class="photo-list"></div>
  <button id="add-photo" type="button" hidden>添加照片</button>
- <div class="bottom"><button id="to-letter-form" type="button" class="primary">下一步，写给她的话 →</button></div>
+ <div class="bottom"><button id="to-cake-form" type="button" class="primary">下一步，挑个蛋糕 →</button></div>
+</section>
+<section id="cake-form" class="flow cake-flow" hidden>
+ <div class="flow-head"><button type="button" id="cake-back" class="back">← 返回照片</button><span>04 / 05</span></div>
+ <h1>挑一个喜欢的蛋糕</h1><p>左右滑动挑选，上面会实时显示你选中的蛋糕。</p>
+ <div class="cake-preview" id="cake-preview">
+  <div class="cake-halo" aria-hidden="true"></div>
+  <img id="cake-preview-img" src="assets/cake-01.webp" alt="玫瑰奶油蛋糕">
+  <div class="cake-preview-name" id="cake-preview-name">玫瑰奶油蛋糕</div>
+ </div>
+ <div class="cake-picker">
+  <div class="cake-strip-head"><span>选择蛋糕</span><small>左右滑动 · 共 10 款</small></div>
+  <div class="cake-strip" id="cake-strip" role="listbox" aria-label="选择蛋糕"></div>
+ </div>
+ <div class="bottom"><button id="cake-next" type="button" class="primary">下一步，写给她的话 →</button></div>
 </section>
 <section id="letter-form" class="flow" hidden>
- <div class="flow-head"><button type="button" id="letter-back" class="back">← 返回照片</button><span>04 / 04</span></div>
+ <div class="flow-head"><button type="button" id="letter-back" class="back">← 返回挑蛋糕</button><span>05 / 05</span></div>
  <h1>写一封小小的信</h1><p>她看完照片，就会收到这封信。</p>
  <textarea id="letter-text" class="letter-input" placeholder="写下想对她说的话……" maxlength="300"></textarea><p id="letter-count" class="letter-count">0 / 300 字</p>
  <div class="bottom"><button id="start-preview" type="button" class="primary">预览完整贺卡 →</button></div>
@@ -141,12 +172,34 @@ function cover(){const rec=$('#recipient').value.trim(),msg=$('#message').value.
 function render(){const write=page===1;$('#screen-select').hidden=write;$('#screen-write').hidden=!write;$('#step1').innerHTML=write?'01 选封面':'<b>01 选封面</b>';$('#step2').innerHTML=write?'<b>02 写封面</b>':'02 写封面';$('#eyebrow').textContent=write?'Write your words':'Choose a cover';$('#heading').textContent=write?'写给她的第一句话':'先选一束花';$('#subheading').textContent=write?'封面只放一句简短的话，照片和长信会放在后面。':'选一张喜欢的贺卡，再写下属于你们的祝福。';$('#templates').innerHTML=cards.map((c,j)=>`<button type="button" class="template ${j===selected?'selected':''}" data-index="${j}" aria-label="选择${c.name}"><img src="${c.photo}" alt=""><span>${c.name}</span></button>`).join('');$('#flower-note').textContent=cards[selected].flower;$('#write-cover').innerHTML=cover();$('#choices').innerHTML=suggestions.map((s,i)=>`<button type="button" data-suggestion="${i}" class="${$('#message').value===s?'active':''}">${escapeHTML(s)}</button>`).join('');$('#counter').textContent=[...$('#message').value].length+' / 22 字';}
 $('#templates').addEventListener('click',e=>{const b=e.target.closest('[data-index]');if(b){selected=Number(b.dataset.index);render()}});$('#choices').addEventListener('click',e=>{const b=e.target.closest('[data-suggestion]');if(b){$('#message').value=suggestions[Number(b.dataset.suggestion)];render()}});for(const id of ['recipient','message'])$('#'+id).addEventListener('input',render);$('#next').onclick=()=>{page=1;render();scrollTo(0,0)};$('#back').onclick=()=>{page=0;render();scrollTo(0,0)};$('#done').onclick=()=>{if(!$('#message').value.trim()){alert('请先选择或写一句封面祝福');$('#message').focus();return}showStage('photos')};render();
 
+const cakes=[
+ {name:'玫瑰奶油蛋糕',src:'assets/cake-01.webp'},
+ {name:'蝴蝶结奶油蛋糕',src:'assets/cake-02.webp'},
+ {name:'蓝紫绣球蛋糕',src:'assets/cake-03.webp'},
+ {name:'蝶舞白奶油蛋糕',src:'assets/cake-04.webp'},
+ {name:'青绿花语蛋糕',src:'assets/cake-05.webp'},
+ {name:'蓝白花束蛋糕',src:'assets/cake-06.webp'},
+ {name:'生日快乐蛋糕',src:'assets/cake-07.webp'},
+ {name:'粉彩花瓣蛋糕',src:'assets/cake-08.webp'},
+ {name:'郁金香粉色蛋糕',src:'assets/cake-09.webp'},
+ {name:'紫藤花语蛋糕',src:'assets/cake-10.webp'}
+];
+let selectedCake=0;
 const photos=[];
 let transitionTimer;
+function renderCakes(){
+ const cake=cakes[selectedCake],img=$('#cake-preview-img');
+ if(img.getAttribute('src')!==cake.src){img.src=cake.src;img.alt=cake.name}
+ img.classList.remove('swap');void img.offsetWidth;img.classList.add('swap');
+ $('#cake-preview-name').textContent=cake.name;
+ $('#cake-strip').innerHTML=cakes.map((c,i)=>`<button type="button" class="cake-option ${i===selectedCake?'selected':''}" data-cake="${i}" role="option" aria-selected="${i===selectedCake}" aria-label="${c.name}"><img src="${c.src}" alt=""><span>${c.name}</span></button>`).join('');
+ const strip=$('#cake-strip'),active=strip.querySelector('.cake-option.selected');
+ if(active){const ar=active.getBoundingClientRect(),sr=strip.getBoundingClientRect();strip.scrollLeft=Math.max(0,strip.scrollLeft+(ar.left-sr.left)+(ar.width-strip.clientWidth)/2)}
+}
 function showStage(stage){
  clearTimeout(transitionTimer);
  const story=stage==='story';
- const maker=stage==='cover' || stage==='photos' || stage==='letter-form';
+ const maker=stage==='cover' || stage==='photos' || stage==='cake-form' || stage==='letter-form';
  if(!story)stopVoice();
  document.documentElement.classList.toggle('story-mode',story);
  document.querySelector('.top').hidden=!maker;
@@ -154,9 +207,10 @@ function showStage(stage){
  document.querySelector('.intro').hidden=stage!=='cover';
  $('#screen-select').hidden=stage!=='cover'||page!==0;
  $('#screen-write').hidden=stage!=='cover'||page!==1;
- const panel={photos:'photo-form','letter-form':'letter-form',preview:'receiver-cover',story:'receiver-story'}[stage]||'';
- ['photo-form','letter-form','receiver-cover','receiver-story'].forEach(id=>$('#'+id).hidden=id!==panel);
+ const panel={photos:'photo-form','cake-form':'cake-form','letter-form':'letter-form',preview:'receiver-cover',story:'receiver-story'}[stage]||'';
+ ['photo-form','cake-form','letter-form','receiver-cover','receiver-story'].forEach(id=>$('#'+id).hidden=id!==panel);
  if(stage==='photos')renderPhotos();
+ if(stage==='cake-form')renderCakes();
  if(stage==='preview')$('#receiver-cover-art').innerHTML='<div class="cover">'+cover()+'</div>';
  if(story)playPhotos();
  scrollTo(0,0);
@@ -217,8 +271,11 @@ $('#photo-input').onchange=e=>{
  e.target.value='';renderPhotos();
 };
 $('#photo-list').onclick=e=>{if(e.target.closest('[data-add]')){$('#photo-input').click();return}const b=e.target.closest('[data-remove]');if(!b)return;const [removed]=photos.splice(Number(b.dataset.remove),1);URL.revokeObjectURL(removed.url);renderPhotos()};
-$('#to-letter-form').onclick=()=>showStage('letter-form');
-$('#letter-back').onclick=()=>showStage('photos');$('#letter-text').addEventListener('input',()=>{$('#letter-count').textContent=[...$('#letter-text').value].length+' / 300 字'});
+$('#to-cake-form').onclick=()=>showStage('cake-form');
+$('#cake-back').onclick=()=>showStage('photos');
+$('#cake-next').onclick=()=>showStage('letter-form');
+$('#cake-strip').addEventListener('click',e=>{const b=e.target.closest('[data-cake]');if(!b)return;selectedCake=Number(b.dataset.cake);renderCakes()});
+$('#letter-back').onclick=()=>showStage('cake-form');$('#letter-text').addEventListener('input',()=>{$('#letter-count').textContent=[...$('#letter-text').value].length+' / 300 字'});
 $('#start-preview').onclick=()=>{if(!$('#letter-text').value.trim()){alert('先写一段想对她说的话');$('#letter-text').focus();return}showStage('preview')};
 $('#open-card').onclick=()=>enterStory(photos.length?'photos':'envelope');
 $('#envelope-button').onclick=()=>{const stage=$('#receiver-envelope');if(stage.classList.contains('opened'))return;stage.classList.add('opened');transitionTimer=setTimeout(()=>$('#receiver-letter').scrollIntoView({behavior:'smooth',block:'start'}),1100)};
