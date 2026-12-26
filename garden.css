@@ -507,3 +507,23 @@ html{background:#2b253b}
 .envelope-stage.opened .paper-envelope-closed{opacity:0}
 .envelope-stage.opened .paper-envelope-letter{opacity:1;transform:translateY(-48%) scaleY(1)}
 @media(prefers-reduced-motion:reduce){.memory-carousel.settling .carousel-photo{transition:none}.delivery-cat img.cat-sitting{opacity:1}.delivery-cat img:first-child{opacity:0}.delivery-arrived .delivery-cat,.delivery-arrived .delivery-parcel{animation:none;opacity:1}}
+
+/* Full artwork and centered, finger-controlled carousel. */
+#photo-form .photo-preview-page{margin:4px auto 14px!important;align-self:center;flex:none;width:min(100%,340px);height:clamp(180px,38dvh,340px)}
+#photo-preview.memory-carousel{margin:0 auto;left:auto;top:auto;transform:none;touch-action:none}
+.memory-carousel{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.memory-carousel .carousel-photo{transition:none}
+.birthday-delivery.intact-gift .delivery-floor{width:94%;bottom:17%;height:52%;overflow:visible}
+.intact-gift .delivery-cat{left:1%;width:42%;height:60%;bottom:0;overflow:visible;z-index:3}
+.intact-gift .delivery-cat img,.intact-gift .delivery-cat.cat-fallback img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;object-position:center bottom}
+.intact-gift .delivery-parcel{left:39%;width:59%;height:83%;bottom:0;overflow:visible;z-index:2;touch-action:none;user-select:none;-webkit-touch-callout:none}
+.intact-gift .closed-gift-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;z-index:5;pointer-events:none;opacity:calc(1 - var(--ribbon-pull,0))}
+.intact-gift .parcel-layer{inset:0!important;overflow:visible;opacity:var(--ribbon-pull,0);pointer-events:none}
+.intact-gift .parcel-layer img{position:absolute;inset:auto 0 0;width:100%;height:83%;object-fit:contain;object-position:center bottom;max-width:none}
+.intact-gift .parcel-base{z-index:1;clip-path:polygon(0 45%, 100% 45%,100% 100%,0 100%)}
+.intact-gift .parcel-lid{z-index:2;clip-path:polygon(0 0,100% 0,100% 45%,0 45%)}
+.intact-gift .gift-ribbon-assembly{top:3%;height:48%;width:86%;left:7%;z-index:6;opacity:calc(var(--ribbon-pull,0)*.8);transform:translateY(var(--ribbon-drop,0px)) scaleX(calc(1 - var(--ribbon-pull,0)*.45)) rotate(15deg);transition:none}
+.delivery-opening .intact-gift .closed-gift-art{opacity:0;transition:opacity .28s}
+.delivery-opening .intact-gift .parcel-layer{opacity:1}
+.delivery-opening .intact-gift .gift-ribbon-assembly{animation:ribbon-fall .6s ease-in both}
+@media(prefers-reduced-motion:reduce){.intact-gift .delivery-cat img:first-child{opacity:0}.intact-gift .delivery-cat .cat-sitting{opacity:1}}
