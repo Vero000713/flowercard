@@ -178,3 +178,118 @@ $('#open-card').onclick=function(){
  setTimeout(()=>{if(gardenApp.dataset.stage==='preview'){originalOpenCard.call(this)}section.classList.remove('opening');this.disabled=false},720)
 };
 updateWritingViewport();
+
+/* Garden journey: gesture-driven letters, a wish ritual and a continuous scene reveal. */
+(() => {
+ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const paper=$('.garden-paper'), letter=$('#receiver-letter'), cake=$('#receiver-cake'), wish=$('#cake-wish'), cakeArt=$('#story-cake');
+ const turnHint=document.createElement('p');turnHint.className='paper-swipe-hint';turnHint.hidden=true;turnHint.textContent='← 左滑信纸 · 阅读下一页';paper.append(turnHint);
+ const originalShowPage=showLetterPage;
+ showLetterPage=function(){
+  originalShowPage();
+  turnHint.hidden=letterPages.length<2;
+  turnHint.textContent=letterPage===letterPages.length-1?'右滑信纸 · 返回上一页 →':'← 左滑信纸 · 阅读下一页';
+  paper.dataset.hasNext=String(letterPage<letterPages.length-1);paper.dataset.hasPrev=String(letterPage>0);
+ };
+ let turning=false,drag=null,turnToken=0;
+ const copy=$('#letter-copy');
+ function turnPage(dir){
+  const next=letterPage+dir;if(turning||next<0||next>=letterPages.length)return false;
+  const token=++turnToken;turning=true;
+  if(reduced()){letterPage=next;showLetterPage();turning=false;return true}
+  const old=copy.animate([{transform:'translateX(0) rotateY(0)',opacity:1},{transform:'translateX('+(-dir*44)+'%) rotateY('+(-dir*23)+'deg)',opacity:0}],{duration:210,easing:'cubic-bezier(.4,0,.6,1)',fill:'none'});
+  paper.classList.add('turning');
+  old.finished.catch(()=>{}).then(()=>{
+   if(token!==turnToken)return;
+   letterPage=next;showLetterPage();
+   return copy.animate([{transform:'translateX('+(dir*38)+'%) rotateY('+(dir*16)+'deg)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.14,.65,.3,1)'}).finished.catch(()=>{});
+  }).then(()=>{if(token===turnToken){turning=false;paper.classList.remove('turning')}});
+  return true;
+ }
+ $('#letter-prev').onclick=()=>turnPage(-1);$('#letter-next').onclick=()=>turnPage(1);
+ paper.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0||e.target.closest('button')||letterPages.length<2||turning)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,horizontal:false};
+ });
+ paper.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.horizontal&&Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){drag=null;return}
+  if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.2){drag.horizontal=true;try{paper.setPointerCapture(e.pointerId)}catch{}}
+  if(drag.horizontal){
+   const valid=dx<0?letterPage<letterPages.length-1:letterPage>0;
+   paper.style.setProperty('--drag-x',Math.max(-45,Math.min(45,dx*(valid?.30:.10)))+'px');paper.classList.add('dragging');
+  }
+ });
+ function endDrag(e,cancelled=false){
+  if(!drag||drag.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y,horizontal=drag.horizontal;
+  drag=null;paper.classList.remove('dragging');paper.style.removeProperty('--drag-x');
+  if(horizontal&&!cancelled&&Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)*1.25)turnPage(dx<0?1:-1);
+ }
+ paper.addEventListener('pointerup',e=>endDrag(e));paper.addEventListener('pointercancel',e=>endDrag(e,true));
+ paper.addEventListener('lostpointercapture',e=>{if(drag)endDrag(e,true)});
+ document.addEventListener('keydown',e=>{
+  if(story.hidden||visibleStorySections()[currentStoryIndex(visibleStorySections())]!==letter||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,[contenteditable]'))return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(turnPage(e.key==='ArrowLeft'?-1:1))e.preventDefault()}
+ });
+ const oldStep=stepStory;
+ stepStory=function(dir){
+  if(dir>0&&!story.hidden&&visibleStorySections()[currentStoryIndex(visibleStorySections())]===letter&&letterPage<letterPages.length-1){turnHint.classList.remove('nudge');void turnHint.offsetWidth;turnHint.classList.add('nudge');return false}
+  return oldStep(dir)
+ };
+ // A brief, theme-coloured wash of petals reveals the next scene without scaling the garden.
+ const veil=document.createElement('div');veil.className='scene-veil';veil.setAttribute('aria-hidden','true');
+ veil.innerHTML='<div class="veil-left"></div><div class="veil-right"></div>'+Array.from({length:12},(_,i)=>'<i style="--i:'+i+';--y:'+((i*31+8)%100)+'%;--r:'+(i*41)+'deg"></i>').join('');
+ gardenApp.append(veil);
+ let sceneToken=0,sceneTimers=[];
+ function clearScene(){sceneToken++;sceneTimers.forEach(clearTimeout);sceneTimers=[];veil.classList.remove('passing');gardenApp.classList.remove('wishing');}
+ const oldScroll=setStoryScroll;
+ setStoryScroll=function(sec,behavior='smooth'){
+  if(behavior!=='smooth'||reduced()||story.hidden||sec.id==='receiver-letter'){oldScroll(sec,behavior);return}
+  if(storyAnimating)return;
+  const token=++sceneToken;
+  clearTimeout(storyAnimTimer);storyAnimating=true;veil.classList.remove('passing');void veil.offsetWidth;veil.classList.add('passing');
+  sceneTimers.push(setTimeout(()=>{
+   if(token!==sceneToken)return;
+   oldScroll(sec,'instant');storyAnimating=true;
+   sec.classList.remove('scene-arrival');void sec.offsetWidth;sec.classList.add('scene-arrival');
+  },370),setTimeout(()=>{if(token===sceneToken){storyAnimating=false;veil.classList.remove('passing')}},950));
+ };
+ // Two-step wish: invite a quiet moment, then celebrate with petals and a luminous pulse.
+ const wishText=document.createElement('p');wishText.className='wish-invitation';wishText.setAttribute('aria-live','polite');wishText.hidden=true;cake.append(wishText);
+ const wishLight=document.createElement('span');wishLight.className='wish-light';wishLight.setAttribute('aria-hidden','true');cakeArt.append(wishLight);
+ const cakeNext=cake.querySelector('.scroll-hint');
+ cakeArt.setAttribute('role','button');cakeArt.setAttribute('tabindex','0');cakeArt.setAttribute('aria-label','点一下蛋糕许愿');
+ let wishState=0,wishTimer;
+ function resetWish(){
+  clearTimeout(wishTimer);wishState=0;cake.classList.remove('wish-focus','wished','wish-celebration');
+  gardenApp.classList.remove('wishing');wishText.hidden=true;wish.textContent='点一下蛋糕，许个愿';wish.disabled=false;cakeNext.textContent='下一页';cakeArt.setAttribute('aria-label','点一下蛋糕许愿');
+ }
+ function makeWish(){
+  if(wishState===2)return;
+  if(wishState===0){
+   wishState=1;cake.classList.add('wish-focus');gardenApp.classList.add('wishing');
+   wishText.hidden=false;wishText.textContent='把这一刻留给自己，悄悄许个愿。';wish.textContent='愿望许好啦 ✧';cakeArt.setAttribute('aria-label','完成许愿');return
+  }
+  wishState=2;cake.classList.remove('wish-focus');cake.classList.add('wished','wish-celebration');gardenApp.classList.remove('wishing');
+  wishText.textContent='愿你所愿，皆有花开。';wish.textContent='愿望已寄出 ♡';wish.disabled=true;
+  cakeArt.setAttribute('aria-label','愿望已寄出');cakeNext.textContent='收下这封信 ↓';
+  const r=cakeArt.getBoundingClientRect();gardenBloom(r.left+r.width/2,r.top+r.height*.4,24);
+  if(!reduced())for(let i=0;i<24;i++){const p=document.createElement('i');p.className='wish-confetti';p.setAttribute('aria-hidden','true');p.style.cssText='--x:'+((i*19+7)%100)+'%;--r:'+(i*43)+'deg;--d:'+(i%9*.075)+'s;--c:'+['#f4c0cc','#ffe7b4','#d5c5ee','#a9c7ac','#fff2dc'][i%5];cake.append(p);setTimeout(()=>p.remove(),2100)}
+  wishTimer=setTimeout(()=>cake.classList.remove('wish-celebration'),1750);
+ }
+ wish.onclick=makeWish;cakeArt.onclick=makeWish;cakeArt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();makeWish()}});
+ // Keep the wish ambience local to the cake. Leaving, replaying or resuming is safe.
+ const currentStage=showStage;
+ showStage=function(stage){
+  clearScene();clearTimeout(wishTimer);turnToken++;turning=false;drag=null;paper.classList.remove('turning','dragging');copy.getAnimations().forEach(a=>a.cancel());
+  currentStage(stage);if(stage==='story')resetWish()
+ };
+ story.addEventListener('scroll',()=>{
+  if(story.hidden)return;
+  const sections=visibleStorySections(),current=sections[currentStoryIndex(sections)];
+  gardenApp.classList.toggle('wishing',current===cake&&wishState===1);
+ },{passive:true});
+ resetWish();
+})();
