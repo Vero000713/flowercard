@@ -73,3 +73,108 @@ function checkCakeImages(){document.querySelectorAll('img[src^="assets/cake-"]')
 document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement)recoverCake(e.target)},true);
 
 showStage('home');render();$('.steps').hidden=true;$('.intro').hidden=true;$('#screen-select').hidden=true;$('#screen-write').hidden=true;
+
+/* Fixed-size live cover, responsive writing viewport, and optional keepsake interactions. */
+const cleanCardLine=value=>String(value||'').trim().replace(/\s+/gu,' ');
+cover=function(){
+ const recipient=cleanCardLine($('#recipient').value),message=cleanCardLine($('#message').value),senderName=cleanCardLine($('#sender').value);
+ return '<img src="'+cards[selected].photo+'" alt="'+escapeHTML(cards[selected].name)+'生日贺卡"><div class="cover-recipient">'+escapeHTML(recipient)+'</div><div class="cover-message">'+(message?'<span class="cover-words-line">'+escapeHTML(message)+'</span>':'')+'</div><div class="cover-sender">'+escapeHTML(senderName)+'</div>'
+};
+$('#write-cover').innerHTML=cover();
+const writeScreen=$('#screen-write');
+let writingViewportTimer;
+function ensureWritingFieldVisible(){
+ if(writeScreen.hidden||gardenApp.dataset.stage!=='cover'||page!==1)return;
+ const el=document.activeElement;
+ if(!el||!writeScreen.contains(el)||!el.matches('input,textarea,select'))return;
+ const a=writeScreen.getBoundingClientRect(),b=el.getBoundingClientRect(),vv=window.visualViewport;
+ const top=Math.max(a.top,vv?.offsetTop||0)+12;
+ const bottom=Math.min(a.bottom,(vv?.offsetTop||0)+(vv?.height||window.innerHeight))-18;
+ if(b.bottom>bottom)writeScreen.scrollTop+=b.bottom-bottom;
+ else if(b.top<top)writeScreen.scrollTop-=top-b.top;
+}
+function updateWritingViewport(){
+ const editing=gardenApp.dataset.stage==='cover'&&page===1&&!writeScreen.hidden;
+ gardenApp.classList.toggle('editing-cover',editing);
+ if(!editing){gardenApp.style.removeProperty('--editor-visible-height');return}
+ const h=window.visualViewport?.height||window.innerHeight;
+ gardenApp.style.setProperty('--editor-visible-height',Math.round(h)+'px');
+ clearTimeout(writingViewportTimer);
+ writingViewportTimer=setTimeout(ensureWritingFieldVisible,80);
+}
+const renderBeforeWriting=render;
+render=function(){renderBeforeWriting();updateWritingViewport()};
+const stageBeforeWriting=showStage;
+showStage=function(stage){stageBeforeWriting(stage);updateWritingViewport();if(stage==='preview'){const section=$('#receiver-cover');section.classList.remove('opening');$('#open-card').disabled=false}};
+window.visualViewport?.addEventListener('resize',updateWritingViewport,{passive:true});
+window.visualViewport?.addEventListener('scroll',()=>{if(gardenApp.classList.contains('editing-cover'))ensureWritingFieldVisible()},{passive:true});
+window.addEventListener('resize',updateWritingViewport,{passive:true});
+writeScreen.addEventListener('focusin',e=>{if(e.target.matches('input,textarea,select')){updateWritingViewport();setTimeout(ensureWritingFieldVisible,300)}});
+
+/* Tap the cover or a photograph to inspect the original artwork without losing your place. */
+const previewLabel=writeScreen.querySelector('.preview-label');
+previewLabel.textContent='实时预览';
+const zoomButton=document.createElement('button');zoomButton.className='cover-zoom';zoomButton.type='button';zoomButton.textContent='放大预览 ↗';previewLabel.append(zoomButton);
+const viewer=document.createElement('dialog');viewer.className='garden-lightbox';viewer.setAttribute('aria-label','贺卡与照片预览');
+viewer.innerHTML='<div class="garden-view-head"><span id="garden-view-title">贺卡预览</span><button class="garden-view-close" type="button" aria-label="关闭预览">×</button></div><div class="garden-view-content"></div><div class="garden-view-nav" hidden><button type="button" class="view-prev" aria-label="上一张照片">‹</button><span class="view-count"></span><button type="button" class="view-next" aria-label="下一张照片">›</button></div>';
+document.body.append(viewer);
+let viewedPhoto=-1,viewerTrigger=null,viewerTouch=null;
+const viewContent=viewer.querySelector('.garden-view-content'),viewNav=viewer.querySelector('.garden-view-nav');
+function openKeepsake(kind,index=0,trigger=document.activeElement){
+ if(viewer.open)return;
+ if(kind==='photo'&&!photos.length)return;
+ viewerTrigger=trigger;
+ if(document.activeElement?.matches('input,textarea'))document.activeElement.blur();
+ if(kind==='cover'){
+  viewedPhoto=-1;viewer.querySelector('#garden-view-title').textContent='封面预览';viewNav.hidden=true;
+  viewContent.innerHTML='<div class="cover">'+cover()+'</div>';
+ }else{viewedPhoto=index;updatePhotoView()}
+ viewer.showModal();
+ viewer.querySelector('.garden-view-close').focus({preventScroll:true})
+}
+function updatePhotoView(){
+ if(!photos[viewedPhoto])return;
+ viewer.querySelector('#garden-view-title').textContent='照片预览';
+ const img=document.createElement('img');img.className='garden-view-photo';img.src=photos[viewedPhoto].url;img.alt='照片 '+(viewedPhoto+1);
+ viewContent.replaceChildren(img);viewNav.hidden=photos.length<2;
+ viewNav.querySelector('.view-count').textContent=(viewedPhoto+1)+' / '+photos.length;
+ viewNav.querySelector('.view-prev').disabled=viewedPhoto<=0;viewNav.querySelector('.view-next').disabled=viewedPhoto>=photos.length-1;
+}
+function moveKeepsakePhoto(dir){const next=viewedPhoto+dir;if(viewedPhoto<0||next<0||next>=photos.length)return;viewedPhoto=next;updatePhotoView()}
+zoomButton.onclick=()=>openKeepsake('cover',0,zoomButton);
+const liveCover=$('#write-cover');liveCover.setAttribute('role','button');liveCover.setAttribute('tabindex','0');liveCover.setAttribute('aria-label','放大贺卡预览');
+liveCover.addEventListener('click',()=>openKeepsake('cover',0,liveCover));
+liveCover.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openKeepsake('cover',0,liveCover)}});
+viewer.querySelector('.garden-view-close').onclick=()=>viewer.close();
+viewer.querySelector('.view-prev').onclick=()=>moveKeepsakePhoto(-1);
+viewer.querySelector('.view-next').onclick=()=>moveKeepsakePhoto(1);
+viewer.addEventListener('click',e=>{if(e.target===viewer){const r=viewer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)viewer.close()}});
+viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();moveKeepsakePhoto(e.key==='ArrowLeft'?-1:1)}});
+viewer.addEventListener('close',()=>{viewContent.replaceChildren();if(viewerTrigger?.isConnected)viewerTrigger.focus({preventScroll:true});viewerTrigger=null;viewedPhoto=-1});
+viewContent.addEventListener('touchstart',e=>{viewerTouch={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+viewContent.addEventListener('touchend',e=>{if(!viewerTouch)return;const dx=e.changedTouches[0].clientX-viewerTouch.x,dy=e.changedTouches[0].clientY-viewerTouch.y;viewerTouch=null;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.4)moveKeepsakePhoto(dx<0?1:-1)},{passive:true});
+for(const photoScene of [$('#photo-preview'),$('#photo-scene')]){
+ function tagMemories(){[...photoScene.querySelectorAll('.memory')].forEach((mem,i)=>{mem.setAttribute('tabindex','0');mem.setAttribute('role','button');mem.setAttribute('aria-label','放大照片 '+(i+1))})}
+ new MutationObserver(tagMemories).observe(photoScene,{childList:true});
+ photoScene.addEventListener('click',e=>{const mem=e.target.closest('.memory');if(mem)openKeepsake('photo',[...photoScene.querySelectorAll('.memory')].indexOf(mem),mem)});
+ photoScene.addEventListener('keydown',e=>{const mem=e.target.closest('.memory');if(mem&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openKeepsake('photo',[...photoScene.querySelectorAll('.memory')].indexOf(mem),mem)}});
+ tagMemories()
+}
+
+/* Touch the garden to scatter a handful of light petals. The cover itself turns like a little book. */
+let lastBloom=0;
+function gardenBloom(clientX,clientY,count=9){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const bounds=gardenApp.getBoundingClientRect();
+ for(let i=0;i<count;i++){const petal=document.createElement('i'),angle=i*Math.PI*2/count+.08,dist=48+(i%3)*22;petal.className='touch-bloom';petal.setAttribute('aria-hidden','true');petal.style.left=(clientX-bounds.left)+'px';petal.style.top=(clientY-bounds.top)+'px';petal.style.setProperty('--bloom-x',Math.round(Math.cos(angle)*dist)+'px');petal.style.setProperty('--bloom-y',Math.round(Math.sin(angle)*dist-18)+'px');petal.style.setProperty('--bloom-r',Math.round(90+i*37)+'deg');gardenApp.append(petal);setTimeout(()=>petal.remove(),1250)}
+}
+gardenApp.addEventListener('click',e=>{if(!['preview','story'].includes(gardenApp.dataset.stage)||e.target.closest('button,a,input,textarea,select,.memory,.garden-paper,.voice-card,.receiver-cover-art'))return;const now=Date.now();if(now-lastBloom<230)return;lastBloom=now;gardenBloom(e.clientX,e.clientY,8)});
+const originalOpenCard=$('#open-card').onclick;
+$('#open-card').onclick=function(){
+ const section=$('#receiver-cover');if(section.classList.contains('opening'))return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){originalOpenCard.call(this);return}
+ const r=$('#receiver-cover-art').getBoundingClientRect();
+ section.classList.add('opening');this.disabled=true;gardenBloom(r.left+r.width*.72,r.top+r.height*.48,14);
+ setTimeout(()=>{if(gardenApp.dataset.stage==='preview'){originalOpenCard.call(this)}section.classList.remove('opening');this.disabled=false},720)
+};
+updateWritingViewport();

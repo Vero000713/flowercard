@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flowercard cover regression</title>
+<style>
+body{font:14px/1.5 system-ui,sans-serif;margin:20px;background:#f6f3f4;color:#493a4d}main{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}iframe{width:390px;height:760px;max-width:100%;border:1px solid #a695a9;border-radius:12px;background:#fff;display:block}article{width:450px;max-width:100%}button{padding:12px 18px;border:0;border-radius:8px;color:white;background:#745b83;cursor:pointer}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:white;border-radius:8px}
+</style></head>
+<body><h1>Cover layout regression</h1><main><iframe id="device" title="390 px mobile viewport" src="../index.html"></iframe><article><p>390 × 760 → 390 × 330 viewport (simulated keyboard). The same card must retain its size and text zones.</p><button id="run" type="button">Run regression</button><pre id="result">Ready</pre></article></main>
+<script>
+const device=document.querySelector('#device'),result=document.querySelector('#result'),run=document.querySelector('#run');
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const enter=async(doc)=>{doc.querySelector('.garden-start')?.click();await wait(120)};
+const set=(doc,selector,value)=>{const el=doc.querySelector(selector);el.value=value;el.dispatchEvent(new device.contentWindow.Event('input',{bubbles:true}));return el};
+const box=el=>el.getBoundingClientRect();
+const equal=(a,b)=>Math.abs(a-b)<1;
+run.onclick=async()=>{
+ run.disabled=true;result.textContent='Testing…';
+ try{
+  const doc=device.contentDocument;
+  if(!doc.querySelector('.garden-start'))throw new Error('Application not loaded yet.');
+  await enter(doc);
+  const rows=[];
+  for(let i=0;i<6;i++){
+   device.style.height='760px';await wait(220);
+   doc.querySelectorAll('#garden-dots button')[i].click();doc.querySelector('#next').click();await wait(80);
+   set(doc,'#recipient','收卡人名字比较长的测试');
+   set(doc,'#sender','送卡人名字比较长的测试');
+   const message='愿你往后的每一天都能够被幸福和温柔一直包围';
+   const field=set(doc,'#message',message);
+   const card=doc.querySelector('#write-cover');
+   const normal=box(card),normalFont=device.contentWindow.getComputedStyle(card.querySelector('.cover-message')).fontSize;
+   device.style.height='330px';field.focus();await wait(500);
+   const short=box(card),shortFont=device.contentWindow.getComputedStyle(card.querySelector('.cover-message')).fontSize;
+   const words=card.querySelector('.cover-words-line'),messageBox=card.querySelector('.cover-message');
+   const sender=card.querySelector('.cover-sender'),recipient=card.querySelector('.cover-recipient');
+   const visible=box(field).bottom<=box(doc.querySelector('#screen-write')).bottom+2;
+   const valid=equal(normal.width,short.width)&&equal(normal.height,short.height)&&normalFont===shortFont&&box(words).bottom<=box(messageBox).bottom+1&&box(messageBox).bottom<box(sender).top&&box(recipient).bottom<box(messageBox).top&&visible;
+   rows.push((valid?'PASS':'FAIL')+' cover '+(i+1)+' : '+normal.width.toFixed(1)+' × '+normal.height.toFixed(1)+' → '+short.width.toFixed(1)+' × '+short.height.toFixed(1)+' | '+shortFont+' | field visible '+visible);
+   if(i<5){field.blur();doc.querySelector('#back').click()}
+  }
+  device.style.height='760px';await wait(350);
+  doc.querySelector('.cover-zoom').click();await wait(380);
+  const dialog=doc.querySelector('.garden-lightbox');
+  rows.push((dialog.open&&dialog.querySelector('.cover-message').textContent.length>0?'PASS':'FAIL')+' zoom cover');
+  dialog.querySelector('.garden-view-close').click();await wait(80);
+  rows.push((!dialog.open?'PASS':'FAIL')+' close dialog');
+  result.textContent=rows.join('\n');
+ }catch(error){result.textContent='ERROR: '+error.message}finally{run.disabled=false}
+};
+</script></body></html>
