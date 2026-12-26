@@ -35,6 +35,13 @@ run.onclick=async()=>{
  ok(parseFloat(key.style.getPropertyValue('--turn-key'))>30,'key follows finger rotation');pointer(key,'pointermove',kx,ky+32);pointer(key,'pointerup',kx,ky+32);await wait(1250);
  ok(q('.secret-opening').dataset.phase==='bird','unlock reveals bird');await wait(700);ok(q('.garden-bird').naturalWidth>0,'bird art loaded');
  await wait(2200);ok(q('.secret-opening').hidden&&!q('#open-card').hidden,'bird automatically reveals personalized card');
+ const tag=q('#receiver-cover-art .cover-recipient'),coverBox=q('#receiver-cover-art .cover').getBoundingClientRect();
+ ok(tag.getBoundingClientRect().top>coverBox.top+coverBox.height*.70,'To recipient is below the bouquet');
+ ok(!q('#garden-sound-toggle').hidden,'sound controls visible during receiver experience');
+ ok(q('#app').dataset.sound==='on','music audio engine running after interaction');
+ ok(['gate','sparkle','paper'].includes(q('#app').dataset.lastSound),'gesture-triggered sound played');
+ q('#garden-sound-toggle').click();ok(q('#app').dataset.sound==='off','mute switches sounds off');q('#garden-sound-toggle').click();
+ 
  drag(q('#receiver-cover-art'),0,-85);await wait(2300);ok(!q('#receiver-story').hidden&&d.querySelectorAll('#photo-scene .carousel-photo').length===6,'six photos enter carousel');
  ok(q('#photo-scene .carousel-shell').naturalWidth>0,'carousel artwork loaded');ok(frameRatios('#photo-scene'),'receiver frames match native portrait, landscape and square ratios');
  const front=q('#photo-scene .carousel-photo[data-index="0"]'),scene=q('#photo-scene'),firstX=front.style.getPropertyValue('--cx');await wait(1800);ok(front.style.getPropertyValue('--cx')!==firstX,'carousel rotates automatically');const activeBefore=q('#photo-scene .carousel-photo[tabindex="0"]'),[ax,ay]=pos(activeBefore);pointer(activeBefore,'pointerdown',ax,ay);const heldX=front.style.getPropertyValue('--cx');await wait(500);ok(front.style.getPropertyValue('--cx')===heldX,'touch immediately pauses rotation');pointer(activeBefore,'pointermove',ax-130,ay);ok(front.style.getPropertyValue('--cx')!==heldX,'finger moves carousel');pointer(activeBefore,'pointerup',ax-130,ay);await wait(650);const active=q('#photo-scene .carousel-photo[tabindex="0"]');active.click();await wait(450);ok(q('.garden-lightbox').open,'tap opens photo lightbox');q('.garden-view-close').click();await wait(200);

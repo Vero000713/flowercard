@@ -589,5 +589,5 @@ addEventListener('keydown',e=>{
  $('#letter-next').onclick=()=>{if(letterPage<letterPages.length-1){letterPage++;showLetterPage()}};
 if('IntersectionObserver' in window){const reveal=new IntersectionObserver(entries=>entries.forEach(en=>{if(en.isIntersecting)en.target.classList.add('in');if(en.target.id==='receiver-letter'){const hint=en.target.querySelector('.scroll-hint');if(hint)hint.classList.toggle('show',en.isIntersecting&&!!voiceUrl&&letterPage===letterPages.length-1)}}),{threshold:.3});document.querySelectorAll('.story-section').forEach(sec=>reveal.observe(sec));}
 addEventListener('resize',()=>{layoutMemories($('#photo-preview'));layoutMemories($('#photo-scene'));if(!$('#receiver-story').hidden&&!$('#receiver-letter').hidden)paginateLetter()});
-</script><script src="garden.js"></script><script src="garden-v2.js"></script>
+</script><script src="garden.js"></script><script src="garden-v2.js"></script><script src="garden-sound.js"></script>
 </body></html>
