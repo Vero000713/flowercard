@@ -12,7 +12,7 @@ run.onclick=async()=>{
  const pos=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
  function pointer(el,type,x,y){el.dispatchEvent(new w.PointerEvent(type,{bubbles:true,pointerId:1,pointerType:'touch',isPrimary:true,button:0,clientX:x,clientY:y}))}
  function drag(el,dx,dy){const [x,y]=pos(el);pointer(el,'pointerdown',x,y);pointer(el,'pointermove',x+dx*.45,y+dy*.45);pointer(el,'pointermove',x+dx,y+dy);pointer(el,'pointerup',x+dx,y+dy)}
- click('.garden-start');click('#next');set('#recipient','桃子');set('#message','愿你每天都有花开');set('#sender','小雨');click('#done');click('#to-cake-form');click('#cake-next');click('#voice-next');
+ click('.garden-start');click('#next');set('#recipient','桃子');set('#message','愿你每天都有花开');set('#sender','小雨');click('#done');const dt=new w.DataTransfer();dt.items.add(new w.File(['<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#d5c0df"/><circle cx="200" cy="150" r="76" fill="#f5dfca"/></svg>'],'sample.svg',{type:'image/svg+xml'}));q('#photo-input').files=dt.files;q('#photo-input').dispatchEvent(new w.Event('change',{bubbles:true}));await wait(160);click('#to-cake-form');click('#cake-next');click('#voice-next');
  const message='愿你在新的日子里，拥有许多温柔和快乐。即使偶尔遇到不如意，也记得给自己一点时间。'.repeat(6).slice(0,300);
  set('#letter-text',message);click('#start-preview');await wait(500);
  ok(q('.secret-opening').dataset.phase==='gate'&&q('#open-card').hidden,'gate appears first; greeting hidden');
@@ -20,16 +20,16 @@ run.onclick=async()=>{
  const key=q('.garden-key'),[kx,ky]=pos(key);pointer(key,'pointerdown',kx+32,ky);pointer(key,'pointermove',kx+23,ky+23);
  ok(parseFloat(key.style.getPropertyValue('--turn-key'))>30,'key follows finger rotation');pointer(key,'pointermove',kx,ky+32);pointer(key,'pointerup',kx,ky+32);await wait(1250);
  ok(q('.secret-opening').dataset.phase==='bird','unlock reveals bird');await wait(700);ok(q('.garden-bird').naturalWidth>0,'bird art loaded');
- const b=q('.bird-letter');drag(b,0,85);await wait(850);ok(q('.secret-opening').dataset.phase==='ribbon','downward drag takes card');
+ const b=q('.bird-letter');drag(b,0,85);await wait(850);ok(q('.secret-opening').dataset.phase==='ribbon','downward drag takes card');ok(q('.ribbon-grip img').naturalWidth>0,'ribbon art loaded');
  const ribbon=q('.ribbon-grip');drag(ribbon,90,0);await wait(650);ok(q('.secret-opening').hidden&&!q('#open-card').hidden,'ribbon drag reveals personalized card');
- drag(q('#receiver-cover-art'),0,-85);await wait(2250);ok(!q('#receiver-story').hidden&&q('#receiver-cake').classList.contains('delivery-arrived'),'swipe opens story, kitten arrives');
+ drag(q('#receiver-cover-art'),0,-85);await wait(2700);ok(!q('#receiver-story').hidden&&!!q('#photo-scene .memory'),'swipe opens story with uploaded photo');drag(q('#photo-scene .memory'),0,75);await wait(400);ok(q('.garden-lightbox').open,'drag photo down opens photo lightbox');q('.garden-view-close').click();await wait(200);click('#receiver-photos .scroll-hint');await wait(2100);ok(q('#receiver-cake').classList.contains('delivery-arrived'),'kitten arrives after photo');
  await wait(500);const parcel=q('.delivery-parcel'),[px,py]=pos(parcel);pointer(parcel,'pointerdown',px,py);pointer(parcel,'pointermove',px,py-65);ok(parseFloat(parcel.style.getPropertyValue('--lid-lift'))>=60,'lid lifts with finger');pointer(parcel,'pointerup',px,py-65);await wait(1400);ok(q('#receiver-cake').classList.contains('delivery-revealed'),'cake revealed');
  const wish=q('#cake-wish'),[wx,wy]=pos(wish);pointer(wish,'pointerdown',wx,wy);await wait(1200);ok(q('#receiver-cake').classList.contains('wish-focus')&&parseFloat(wish.style.getPropertyValue('--hold-progress'))>10,'hold progress and spotlight');await wait(2050);pointer(wish,'pointerup',wx,wy);await wait(350);ok(q('#receiver-cake').classList.contains('wished'),'release after three seconds makes wish');
  click('#receiver-cake .scroll-hint');await wait(1000);drag(q('#envelope-button'),0,-90);await wait(2350);ok(!q('#receiver-story').classList.contains('scroll-locked'),'upward gesture opens envelope');
  const pages=Number(q('#letter-page-count').textContent.split('/')[1]);ok(pages>1,'long letter paginated: '+pages);
  const first=q('#letter-copy').textContent,paper=q('.garden-paper');drag(paper,-105,0);await wait(720);ok(q('#letter-page-count').textContent.startsWith('2 /'),'left swipe to page 2');drag(paper,105,0);await wait(720);ok(q('#letter-copy').textContent===first,'right swipe returns page 1');
  let reconstructed=first;for(let i=1;i<pages;i++){click('#letter-next');await wait(650);reconstructed+=q('#letter-copy').textContent}
- ok(reconstructed===message,'all letter text preserved');ok(q('#receiver-letter .scroll-hint').classList.contains('show'),'last page has finale navigation');click('#receiver-letter .scroll-hint');await wait(1000);ok(Math.abs(q('#receiver-story').scrollTop-q('#receiver-finale').offsetTop)<4,'final garden appears');
+ ok(reconstructed===message,'all letter text preserved');ok(q('#receiver-letter .scroll-hint').classList.contains('show'),'last page has finale navigation');click('#receiver-letter .scroll-hint');await wait(1300);ok(Math.abs(q('#receiver-story').scrollTop-q('#receiver-finale').offsetTop)<4,'final garden appears');
  }catch(e){rows.push('ERROR '+e.message);result.textContent=rows.join('\n')}finally{run.disabled=false}
 };
 </script></html>
