@@ -307,13 +307,13 @@ updateWritingViewport();
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  let deliveryState='waiting',timer,readyTimer;
  function resetDelivery(){
-  clearTimeout(timer);clearTimeout(readyTimer);deliveryState='waiting';cake.classList.remove('delivery-arrived','delivery-opening','delivery-revealed');
+  clearTimeout(timer);clearTimeout(readyTimer);deliveryState='waiting';parcel.style.removeProperty('--ribbon-pull');parcel.style.removeProperty('--ribbon-drop');cake.classList.remove('delivery-arrived','delivery-opening','delivery-revealed');
   delivery.hidden=false;parcel.disabled=true;open.disabled=true;art.setAttribute('aria-hidden','true');art.tabIndex=-1;wish.hidden=true;next.hidden=true;greeting.setAttribute('aria-hidden','true');
  }
  function arrive(){
   if(deliveryState!=='waiting'||story.hidden)return;
   deliveryState='arriving';cake.classList.add('delivery-arrived');
-  readyTimer=setTimeout(()=>{if(deliveryState==='arriving'){deliveryState='ready';parcel.disabled=false;open.disabled=false}},reduced()?30:1150);
+  readyTimer=setTimeout(()=>{if(deliveryState==='arriving'){deliveryState='ready';parcel.disabled=false;open.disabled=false}},reduced()?30:1850);
  }
  function revealGift(){
   if(deliveryState!=='ready')return;deliveryState='opening';parcel.disabled=true;open.disabled=true;
@@ -322,7 +322,7 @@ updateWritingViewport();
    if(deliveryState!=='opening')return;
    deliveryState='revealed';cake.classList.add('delivery-revealed');delivery.hidden=true;art.removeAttribute('aria-hidden');art.tabIndex=0;greeting.removeAttribute('aria-hidden');wish.hidden=false;next.hidden=false;
    art.animate(reduced()?[{opacity:1},{opacity:1}]:[{opacity:0,transform:'translateY(38px) scale(.68)'},{opacity:1,transform:'translateY(-7px) scale(1.035)',offset:.78},{opacity:1,transform:'none'}],{duration:reduced()?1:700,easing:'cubic-bezier(.18,.7,.32,1)'});
-  },reduced()?30:850);
+  },reduced()?30:1300);
  }
  parcel.onclick=revealGift;open.onclick=revealGift;
  const previousStage=showStage;showStage=function(stage){resetDelivery();previousStage(stage);if(stage==='story')requestAnimationFrame(()=>{if(!cake.hidden&&visibleStorySections()[currentStoryIndex(visibleStorySections())]===cake)arrive()})};
@@ -361,11 +361,11 @@ updateWritingViewport();
  }
  function unlock(){
   if(phase!=='gate')return;angle=100;key.style.setProperty('--turn-key','100deg');showPhase('unlocking','秘密花园正在开启','');
-  later(()=>{showPhase('bird','按住贺卡，向下拖动','↓');message.textContent='花园来了一位小信使'},950);
+  later(()=>{showPhase('bird','','');message.textContent='花园来了一位小信使';birdLetter.querySelector('.bird-envelope').style.backgroundImage='url('+cards[selected].photo+')';later(takeCard,1900)},950);
  }
  function takeCard(){
   if(phase!=='bird')return;showPhase('taking','收下这份心意','');birdLetter.style.setProperty('--drag-card','95px');
-  later(()=>{showPhase('ribbon','拉住丝带，向右解开','→');message.textContent='给你的小小礼物'},620);
+  later(()=>{phase='card';chapter.hidden=true;preview.classList.remove('secret-locked');coverArt.removeAttribute('aria-hidden');openCard.hidden=false;coverArt.classList.remove('revealing');void coverArt.offsetWidth;coverArt.classList.add('revealing')},720);
  }
  function untie(){
   if(phase!=='ribbon')return;showPhase('untying','', '');ribbon.style.setProperty('--ribbon-drag','110px');ribbon.style.setProperty('--ribbon-fade','0');
@@ -404,9 +404,9 @@ updateWritingViewport();
  // Do not trap scrolling on empty photo-wall space.
  for(const type of ['touchstart','touchmove','touchend','touchcancel'])photoScene.addEventListener(type,e=>{if(e.target.closest('.memory'))e.stopPropagation()},{passive:true});
 
- const parcel=$('.delivery-parcel'),parcelOpen=$('.delivery-open');parcelOpen.textContent='向上提起盒盖';parcelOpen.classList.add('gesture-up-button');parcel.setAttribute('aria-label','按住礼盒，向上提起盒盖');
+ const parcel=$('.delivery-parcel'),parcelOpen=$('.delivery-open');parcelOpen.textContent='拉住丝带尾端，向下轻拉';parcelOpen.classList.add('gesture-up-button');parcel.setAttribute('aria-label','向下抽出丝带');
  const clickParcel=parcel.onclick;let parcelSuppress=0;shield(parcel);
- gesture(parcel,{start:()=>!parcel.disabled,move:(dx,dy)=>{parcel.classList.add('lifting');parcel.style.setProperty('--lid-lift',clamp(-dy,0,135)+'px')},end:(dx,dy)=>{parcelSuppress=Date.now()+350;parcel.classList.remove('lifting');parcel.style.removeProperty('--lid-lift');if(dy<-48)clickParcel()},cancel:()=>{parcel.classList.remove('lifting');parcel.style.removeProperty('--lid-lift')}});
+ gesture(parcel,{start:()=>!parcel.disabled,move:(dx,dy)=>{const p=clamp(dy/120,0,1);parcel.classList.add('untying-ribbon');parcel.style.setProperty('--ribbon-pull',p);parcel.style.setProperty('--ribbon-drop',p*120+'px')},end:(dx,dy)=>{parcelSuppress=Date.now()+350;parcel.classList.remove('untying-ribbon');if(dy>50){parcel.style.setProperty('--ribbon-pull','1');parcel.style.setProperty('--ribbon-drop','120px');clickParcel()}else{parcel.style.removeProperty('--ribbon-pull');parcel.style.removeProperty('--ribbon-drop')}},cancel:()=>{parcel.classList.remove('untying-ribbon');parcel.style.removeProperty('--ribbon-pull');parcel.style.removeProperty('--ribbon-drop')}});
  parcel.onclick=e=>{if(Date.now()>parcelSuppress)clickParcel(e)};
 
  const cake=$('#receiver-cake'),wish=$('#cake-wish'),cakeArt=$('#story-cake'),oldWish=wish.onclick;

@@ -418,3 +418,92 @@ html{background:#2b253b}
 .finale-replay{position:absolute;bottom:9%;background:transparent;border:0;color:#fff8df;font:14px 'LXGW WenKai',serif;text-shadow:0 2px 6px #38263d;letter-spacing:.12em;padding:14px;cursor:pointer}
 @media(max-height:600px){.secret-message{top:4%}.secret-message p{font-size:11px;margin:2px 0}.opening-guide{bottom:1.5%}.gate-stage{width:min(88%,54dvh)}.bird-stage{top:27%}.scene-gesture{bottom:9%;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.gesture-motion,.garden-bird,.bird-letter,.wrapped-card,.receiver-cover-art.revealing,.gesture-up-button:before,.envelope-stage .open-instruction:before{animation:none!important}.gate-leaf{transition:none}}
+
+/* V2: the front print is large, rear prints recede in perspective. */
+.garden-key{width:65px;height:65px;border:1px solid #f7ebd03b;background:transparent;box-shadow:none}
+.key-metal{scale:.53;filter:drop-shadow(0 1px 1px #65432580)}
+.key-metal:before{border-color:#927043}.key-metal:after{background:linear-gradient(90deg,#795833,#e2c48b,#977243)}
+.secret-opening[data-phase="bird"] .opening-guide,.secret-opening[data-phase="taking"] .opening-guide{display:none}
+.bird-letter{width:23%;aspect-ratio:2/3;left:63%;top:24%;pointer-events:none;}
+.bird-envelope{background-size:cover;background-position:center;border-color:#f9eacb}
+.bird-envelope:after,.bird-envelope:before{display:none}
+.secret-opening[data-phase="taking"] .bird-letter{animation:delivered-card .72s ease both}
+@keyframes delivered-card{0%{opacity:1;transform:rotate(8deg)}65%{opacity:1;transform:translate(-65%,12%) scale(2.5) rotate(0deg)}100%{opacity:0;transform:translate(-65%,12%) scale(2.5) rotate(0deg)}}
+.photo-stage .memory-carousel{width:min(100%,480px);height:min(82dvh,710px);position:relative;margin-top:-3dvh;overflow:visible;isolation:isolate}
+.photo-scene.memory-carousel:not(.count-0):before,.photo-scene.memory-carousel:not(.count-0):after{display:none!important;content:none!important}
+.memory-carousel .carousel-shell{position:absolute;inset:0 0 10%;width:100%;height:90%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 8px 10px #392d3a55)}
+.carousel-photo{position:absolute;left:var(--cx);top:var(--cy);width:min(74%,47dvh);height:44%;padding:5px;background:#fff6e8;border:1px solid #fff0cf;outline:1px solid #ba9d7d;border-radius:4px;box-shadow:0 5px 14px #3e2c3b55;transform:translate(-50%,-50%) scale(var(--cs)) perspective(900px) rotateY(var(--ry));transform-origin:center center;touch-action:none;cursor:grab;user-select:none;display:flex;align-items:center;justify-content:center;transition:none}
+.carousel-photo:before,.carousel-photo:after{content:"";position:absolute;top:-16%;height:16%;width:3px;left:12%;background:repeating-linear-gradient(180deg,#e2c080 0 2px,#9e7548 2px 4px,#f6e7be 4px 6px);box-shadow:0 0 2px #6b4f35}
+.carousel-photo:after{left:auto;right:12%}
+.carousel-picture{display:flex;align-items:center;justify-content:center;position:relative;width:100%;height:100%;overflow:hidden;background:#f8eee0;border:1px solid #dec7a9}
+.carousel-photo-img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.memory-carousel.settling .carousel-photo{transition:left .54s cubic-bezier(.18,.8,.27,1),top .54s,transform .54s cubic-bezier(.18,.8,.27,1),opacity .25s}
+.memory-carousel.grabbing .carousel-photo{cursor:grabbing}
+.carousel-photo-nav{position:absolute;bottom:3.5%;left:0;right:0;display:flex;align-items:center;justify-content:center;z-index:120;gap:13px;color:#fff6e6}
+.carousel-photo-nav>button{background:none;border:0;font:28px/1 Georgia,serif;color:inherit;min-width:40px;height:40px;text-shadow:0 2px 6px #42263c;cursor:pointer}
+.carousel-photo-dots{display:flex;align-items:center;gap:8px}
+.carousel-photo-dots button{width:8px;height:8px;padding:0;border:1px solid #fff7e8;border-radius:50%;background:transparent;box-shadow:0 1px 3px #4a3754}
+.carousel-photo-dots button.active{background:#fff1bc;box-shadow:0 0 5px #ffeaaa}
+#receiver-photos .scene-gesture{bottom:9%;font-size:12px}
+#receiver-photos .scene-gesture .gesture-motion{display:none}
+#receiver-photos .scroll-hint{bottom:2.5%}
+.photo-preview-page{width:min(84%,320px);height:clamp(160px,36dvh,330px);max-height:none}
+#photo-preview.memory-carousel{width:100%;height:100%;position:relative}
+#photo-preview .carousel-photo{width:61%;height:42%;padding:3px}
+#photo-preview .carousel-photo-nav{bottom:0;gap:3px}
+#photo-preview .carousel-photo-nav>button{height:28px;min-width:28px;font-size:22px}
+#photo-preview .carousel-photo-dots button{width:6px;height:6px}
+#photo-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#photo-list .photo-item,#photo-list .photo-add-slot{height:auto;min-height:0;aspect-ratio:1;border-radius:8px}
+#photo-list .photo-item{padding:3px 3px 14px}
+#photo-list .photo-item img{width:100%;height:100%;object-fit:contain}
+#photo-list .photo-item button{bottom:0;right:4px;font-size:16px}
+.garden-lightbox.photo-lightbox{background:transparent;border:0;box-shadow:none;width:min(95vw,600px);padding:8px;color:#fff4db;max-height:94dvh}
+.garden-lightbox.photo-lightbox::backdrop{background:#211b2aa8;backdrop-filter:blur(4px)}
+.photo-lightbox .garden-view-head{color:#fff5e1;justify-content:flex-end}
+.photo-lightbox #garden-view-title{display:none}
+.photo-lightbox .garden-view-photo{max-width:100%;max-height:75dvh;padding:7px;border:1px solid #e6cfaf;border-radius:5px}
+.photo-lightbox .garden-view-nav{color:#fff5e1}
+.photo-lightbox .garden-view-close,.photo-lightbox .garden-view-nav button{border:1px solid #fff6e36b;color:#fff7e3;background:#b3a7b33b}
+.birthday-delivery .delivery-floor{position:absolute;top:auto;bottom:17%;margin:0;width:94%;max-width:460px;height:50%;aspect-ratio:auto}
+.birthday-delivery .delivery-cat,.birthday-delivery .delivery-parcel{bottom:3%;filter:drop-shadow(0 4px 4px #3723376b)}
+.birthday-delivery .delivery-cat{width:44%;left:3%;height:51%;aspect-ratio:auto}
+.birthday-delivery .delivery-parcel{width:56%;left:40%;height:73%;aspect-ratio:auto}
+.birthday-delivery .delivery-open{bottom:7%;letter-spacing:.1em}
+.birthday-delivery .gesture-up-button:before{content:"↓"}
+.layered-gift .parcel-layer{clip-path:none;overflow:visible}
+.layered-gift .parcel-layer img{position:absolute;left:0;width:100%;height:100%;object-fit:contain;max-width:none}
+.layered-gift .parcel-base{inset:35% 0 0;z-index:1}
+.layered-gift .parcel-lid{inset:24% -3% 42%;z-index:2}
+.layered-gift .gift-band{position:absolute;z-index:3;top:40%;bottom:4%;left:39%;width:17%;background:linear-gradient(90deg,#9b75b0a8,#e0bddbcc,#a983beab);transform:skewY(7deg);opacity:calc(1 - var(--ribbon-pull,0));pointer-events:none}
+.gift-ribbon-assembly{position:absolute;z-index:4;top:5%;left:3%;width:94%;height:61%;pointer-events:none;transform-origin:48% 35%;transition:transform .2s;transform:translateY(calc(var(--ribbon-drop,0px)*.26)) scaleX(calc(1 - var(--ribbon-pull,0)*.57)) rotate(calc(var(--ribbon-pull,0)*17deg));opacity:calc(1 - var(--ribbon-pull,0)*.33)}
+.gift-ribbon-art{width:100%;height:100%;object-fit:contain;object-position:center top}
+.ribbon-tail{position:absolute;top:52%;left:58%;width:12%;height:calc(30% + var(--ribbon-drop,0px));border-radius:9% 80% 10% 60%;background:linear-gradient(90deg,#8c669c,#d7afd6 43%,#f8d8f6 53%,#c099c8);transform:rotate(-8deg);transform-origin:top;opacity:var(--ribbon-pull,0)}
+.delivery-cat img.cat-sitting{position:absolute;inset:0;opacity:0}
+.delivery-arrived .delivery-cat{animation:cat-ground-walk 1.8s ease-out both}
+.delivery-arrived .delivery-parcel{animation:parcel-ground-slide 1.8s ease-out both}
+.delivery-arrived .delivery-cat img:first-child{animation:cat-walking-pose 1.8s both}
+.delivery-arrived .delivery-cat .cat-sitting{animation:cat-seated-pose .32s 1.48s both}
+@keyframes cat-ground-walk{0%{transform:translateX(-150%);opacity:0}12%{opacity:1}24%{transform:translateX(-105%) rotate(-2deg)}42%{transform:translateX(-77%) rotate(1deg)}65%{transform:translateX(-35%) rotate(-1.5deg)}86%{transform:translateX(-3%)}100%{transform:none;opacity:1}}
+@keyframes parcel-ground-slide{0%{transform:translateX(-115%);opacity:0}12%{opacity:1}35%{transform:translateX(-77%)}70%{transform:translateX(-27%)}100%{transform:none;opacity:1}}
+@keyframes cat-walking-pose{0%,80%{opacity:1}100%{opacity:0}}
+@keyframes cat-seated-pose{to{opacity:1}}
+.delivery-opening .gift-ribbon-assembly{animation:ribbon-fall .65s ease-in both}
+.delivery-opening .gift-band{opacity:0}
+.delivery-opening .parcel-lid{animation:lift-lid .85s .32s cubic-bezier(.15,.64,.28,1) both}
+.delivery-opening .parcel-base{animation:lower-parcel .65s .55s ease-in both}
+@keyframes ribbon-fall{from{transform:translateY(18px) scaleX(.5) rotate(12deg);opacity:1}to{transform:translateY(90%) rotate(28deg) scaleX(.3);opacity:0}}
+.envelope-stage .paper-envelope-v2{width:84%;aspect-ratio:1.45;isolation:isolate;margin-top:7%;overflow:visible}
+.paper-envelope-v2>img{position:absolute;object-fit:fill;width:100%;pointer-events:none;filter:drop-shadow(0 6px 6px #35284035)}
+.paper-envelope-back{height:158%;left:0;bottom:0;z-index:1;opacity:0;transform-origin:50% 45%;transition:opacity .25s;object-fit:fill}
+.paper-envelope-front{height:100%;inset:0;z-index:4;opacity:1}
+.paper-envelope-closed{height:100%;inset:0;z-index:5;transition:opacity .3s}
+.paper-envelope-letter{position:absolute;left:10%;right:10%;bottom:7%;height:126%;display:block;z-index:3;transform:translateY(37%) scaleY(.75);opacity:0;transition:opacity .25s,transform .85s cubic-bezier(.2,.7,.3,1);pointer-events:none}
+.letter-stock{position:absolute;width:100%;height:100%;inset:0;object-fit:fill}
+.envelope-sneak-peek{position:absolute;inset:18% 12% 12%;color:#725568;text-align:left;font:clamp(11px,3.4vw,17px)/1.9 'LXGW WenKai',KaiTi,serif;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+.paper-envelope-v2.pulling .paper-envelope-back,.envelope-stage.opened .paper-envelope-back{opacity:1}
+.paper-envelope-v2.pulling .paper-envelope-closed{opacity:calc(1 - var(--paper-visibility,0))}
+.paper-envelope-v2.pulling .paper-envelope-letter{opacity:var(--paper-visibility,0);transform:translateY(calc(30% - var(--paper-pull,0px))) scaleY(1);transition:none}
+.envelope-stage.opened .paper-envelope-closed{opacity:0}
+.envelope-stage.opened .paper-envelope-letter{opacity:1;transform:translateY(-48%) scaleY(1)}
+@media(prefers-reduced-motion:reduce){.memory-carousel.settling .carousel-photo{transition:none}.delivery-cat img.cat-sitting{opacity:1}.delivery-cat img:first-child{opacity:0}.delivery-arrived .delivery-cat,.delivery-arrived .delivery-parcel{animation:none;opacity:1}}
