@@ -559,3 +559,12 @@ html{background:#2b253b}
 .delivery-opening .intact-gift .gift-box-parts .parcel-base{animation:none;transform:none;opacity:1}
 @keyframes gift-lid-lift{0%{transform:none;opacity:1}65%{transform:translateY(-53%) rotate(-7deg);opacity:1}100%{transform:translateY(-68%) rotate(-11deg);opacity:0}}
 @keyframes gift-parts-out{from{opacity:1;transform:translateX(-50%)}to{opacity:0;transform:translateX(-50%) translateY(8%) scale(.94)}}
+
+/* The greeting is carried by its top-left corner, just beyond the beak.
+   Both pieces fly as one group so the card never slides over the bird's face. */
+.bird-stage{container-type:inline-size}
+.bird-letter{left:69.8%;top:29cqw;width:21%;transform-origin:top left}
+.secret-opening[data-phase="bird"] .bird-stage{animation:bird-pair-arrive .85s cubic-bezier(.18,.68,.32,1) both,bird-hover 3s .85s ease-in-out infinite}
+.secret-opening[data-phase="bird"] .garden-bird,.secret-opening[data-phase="bird"] .bird-letter{animation:none;opacity:1}
+@keyframes bird-pair-arrive{from{transform:translate(-75%,-20%) rotate(-7deg) scale(.76);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.secret-opening[data-phase="bird"] .bird-stage{animation:none}}
