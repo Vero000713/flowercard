@@ -329,3 +329,92 @@ html{background:#2b253b}
 .delivery-nudge{animation:hint-nudge .6s!important}
 @media(max-height:650px){.delivery-title{top:10%}.delivery-floor{width:min(90%,48dvh);margin-top:5%}.delivery-open{bottom:13%}.cake-stage .cake-greeting{top:7%}.cake-stage .story-cake{width:min(78%,39dvh)}.cake-stage .wish-invitation{bottom:22%;font-size:12px}.cake-stage .cake-wish{bottom:12%;padding:5px 16px}}
 @media(prefers-reduced-motion:reduce){.delivery-arrived .delivery-cat,.delivery-arrived .delivery-parcel,.delivery-arrived .delivery-title,.delivery-arrived .delivery-open{animation:none;opacity:1;transform:none}.delivery-opening *,.scroll-hint:after,.story-section.scene-arrival>* ,.story-section.scene-departure>*{animation:none!important}}
+
+/* Secret opening: one illustrated world, three distinct finger-led reveals. */
+.secret-opening{position:absolute;inset:0;z-index:6;display:block;overflow:hidden;isolation:isolate}
+.secret-opening[hidden]{display:none!important}
+#receiver-cover.secret-locked .receiver-cover-art,#receiver-cover.secret-locked #open-card{visibility:hidden!important;pointer-events:none;opacity:0}
+.secret-message{position:absolute;top:8%;left:6%;right:6%;text-align:center;z-index:2;color:#fff5df;text-shadow:0 2px 9px #382942;margin:0}
+.secret-message h2{font:500 clamp(21px,5.8vw,32px)/1.5 'LXGW WenKai','STKaiti',KaiTi,serif;letter-spacing:.1em;margin:0}
+.secret-message p{font:13px/1.7 'LXGW WenKai',serif;letter-spacing:.12em;margin:6px 0 0;color:#fff7e5}
+.gate-stage{position:absolute;left:50%;top:52%;width:min(95%,54dvh,470px);aspect-ratio:3/4;transform:translate(-50%,-50%);perspective:1000px;transform-style:preserve-3d;z-index:3}
+.gate-leaf{position:absolute;top:0;width:50%;height:100%;overflow:hidden;filter:drop-shadow(0 5px 8px #3f314f70);transition:transform .83s cubic-bezier(.19,.7,.25,1),opacity .75s;backface-visibility:hidden}
+.gate-leaf img{position:absolute;width:200%;height:100%;object-fit:fill;max-width:none}
+.gate-left{left:0;transform-origin:left center}.gate-left img{left:0}
+.gate-right{right:0;transform-origin:right center}.gate-right img{right:0}
+.secret-opening[data-phase="unlocking"] .gate-left{transform:rotateY(-88deg) translateX(-7%);opacity:.18}
+.secret-opening[data-phase="unlocking"] .gate-right{transform:rotateY(88deg) translateX(7%);opacity:.18}
+.secret-opening:not([data-phase="gate"]):not([data-phase="unlocking"]) .gate-stage{display:none}
+.garden-key{position:absolute;left:50%;top:58%;width:82px;height:82px;transform:translate(-50%,-50%);border:1px solid #fff0be84;border-radius:50%;background:radial-gradient(circle,#ffedb52c,transparent 70%);z-index:4;touch-action:none;cursor:grab;box-shadow:0 0 18px #ffe8b355}
+.garden-key:active{cursor:grabbing}
+.key-metal{display:block;position:absolute;width:12px;height:45px;left:calc(50% - 6px);top:calc(50% - 9px);transform-origin:50% 9px;transform:rotate(var(--turn-key,0deg));filter:drop-shadow(0 2px 3px #5f3c2399)}
+.key-metal:before{content:"";position:absolute;width:22px;height:22px;top:-2px;left:-5px;border:5px solid #d4a85c;border-radius:50%;box-shadow:inset 0 0 1px #fff8d9,0 0 1px #fff0b2;background:transparent}
+.key-metal:after{content:"";position:absolute;left:4px;top:20px;width:6px;height:25px;background:linear-gradient(90deg,#b78443,#ffe1a0 46%,#c0964f);border-radius:2px}
+.key-metal i{position:absolute;top:35px;left:8px;width:11px;height:9px;border-bottom:4px solid #e6bd73;border-top:3px solid #e0b76a;z-index:2}
+.secret-opening[data-phase="unlocking"] .garden-key{opacity:0;pointer-events:none;transition:opacity .2s}
+.gesture-guide{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;text-align:center;background:transparent;border:0;color:#fff8e8;text-shadow:0 1px 7px #42314a,0 1px 13px #39273d;letter-spacing:.10em;font:13px/1.45 'LXGW WenKai','STKaiti',KaiTi,serif;padding:8px 12px;min-height:46px}
+.opening-guide{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:6;cursor:pointer}
+.gesture-motion{display:block;font:27px/1 Georgia,serif;color:#fff6c7;line-height:1;filter:drop-shadow(0 0 5px #ffdca2)}
+.gesture-guide[data-motion="gate"] .gesture-motion{animation:rotate-guide 1.8s ease-in-out infinite}
+.gesture-guide[data-motion="bird"] .gesture-motion,.gesture-guide[data-motion="up"] .gesture-motion{animation:gesture-y 1.6s ease-in-out infinite}
+.gesture-guide[data-motion="ribbon"] .gesture-motion,.gesture-guide[data-motion="side"] .gesture-motion{animation:gesture-x 1.6s ease-in-out infinite}
+@keyframes rotate-guide{0%,100%{transform:rotate(-30deg);opacity:.7}50%{transform:rotate(75deg);opacity:1}}
+@keyframes gesture-y{50%{transform:translateY(7px);opacity:.65}}
+@keyframes gesture-x{50%{transform:translateX(7px);opacity:.65}}
+.gesture-nudge{animation:hint-nudge .5s ease both}
+.bird-stage{position:absolute;left:4%;right:4%;top:31%;height:44%;display:none;z-index:3}
+.secret-opening[data-phase="bird"] .bird-stage,.secret-opening[data-phase="taking"] .bird-stage{display:block}
+.garden-bird{position:absolute;left:4%;top:0;width:67%;height:auto;object-fit:contain;filter:drop-shadow(0 7px 9px #372d4d4d);pointer-events:none}
+.secret-opening[data-phase="bird"] .garden-bird{animation:bird-arrive .85s cubic-bezier(.18,.68,.32,1) both,bird-hover 3s .85s ease-in-out infinite}
+@keyframes bird-arrive{from{transform:translate(-100%,-28%) rotate(-12deg) scale(.68);opacity:0}to{transform:none;opacity:1}}
+@keyframes bird-hover{50%{transform:translateY(-3px) rotate(1deg)}}
+.bird-letter{position:absolute;left:64%;top:28%;width:29%;aspect-ratio:1.32;padding:0;border:0;background:none;touch-action:none;cursor:grab;transform:translateY(var(--drag-card,0px)) rotate(8deg);z-index:4;transition:opacity .25s;filter:drop-shadow(0 6px 9px #39294588)}
+.bird-envelope{display:block;position:absolute;inset:0;background:linear-gradient(145deg,#fffce9,#ead8c9);border:1px solid #c3a57f;border-radius:3px;overflow:hidden}
+.bird-envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#fffaf3,#e9d6d4);clip-path:polygon(0 0,100% 0,50% 70%);filter:drop-shadow(0 2px 1px #9c8179)}
+.bird-envelope:after{content:"";position:absolute;left:calc(50% - 6px);top:52%;width:12px;height:12px;background:radial-gradient(circle,#f6d49b,#bd9468);border-radius:50%;box-shadow:0 1px 3px #63452c66}
+.secret-opening[data-phase="bird"] .bird-letter{animation:bird-letter-in .85s cubic-bezier(.18,.68,.32,1) both}
+@keyframes bird-letter-in{from{translate:-250% -65%;opacity:0}to{translate:0 0;opacity:1}}
+.secret-opening[data-phase="taking"] .garden-bird{animation:bird-depart .65s ease-in both}
+@keyframes bird-depart{to{transform:translate(115%,-70%) rotate(-16deg);opacity:0}}
+.secret-opening[data-phase="taking"] .bird-letter{transition:transform .35s,opacity .35s .25s;opacity:0;pointer-events:none}
+.ribbon-stage{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:3}
+.secret-opening[data-phase="ribbon"] .ribbon-stage,.secret-opening[data-phase="untying"] .ribbon-stage{display:flex}
+.wrapped-card{position:relative;width:min(58%,270px,calc(46dvh*.68));aspect-ratio:2/3;background:linear-gradient(124deg,#fffaf0,#f3e9d9 65%,#fff9e8);outline:1px solid #dcc4ad;border-radius:5px;box-shadow:0 16px 38px #3b2a4c60;margin-top:3%;animation:scene-content-in .6s both}
+.wrapped-card:before{content:"";position:absolute;inset:8px;border:1px solid #d3c4b4;border-radius:3px;pointer-events:none}
+.ribbon-band{position:absolute;top:0;bottom:0;left:43%;width:15%;background:linear-gradient(90deg,#9f85aa99,#e6d9efa0 28%,#f6eef8b0 52%,#9b7fa596);box-shadow:1px 0 3px #9b87a155;transition:opacity .35s}
+.wrapped-card:after{content:"";position:absolute;left:0;right:0;top:40%;height:14%;background:linear-gradient(#a891b09c,#f2e6f8ad,#b69cc4aa);pointer-events:none;transition:opacity .35s}
+.ribbon-grip{position:absolute;left:-16%;top:22%;width:132%;aspect-ratio:1;z-index:3;background:none;border:0;padding:0;touch-action:none;cursor:grab;transform:translateX(var(--ribbon-drag,0px));opacity:var(--ribbon-fade,1)}
+.ribbon-grip img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #6d547b55)}
+.gift-tag{position:absolute;z-index:2;bottom:24%;right:9%;transform:rotate(8deg);background:#fff7e7;color:#7a596e;padding:9px 12px;font:13px 'LXGW WenKai',serif;border:1px solid #d6bfaa;border-radius:3px;max-width:65%;overflow-wrap:anywhere}
+.secret-opening[data-phase="untying"] .ribbon-grip{transition:transform .43s,opacity .4s;pointer-events:none}
+.secret-opening[data-phase="untying"] .ribbon-band,.secret-opening[data-phase="untying"] .wrapped-card:after,.secret-opening[data-phase="untying"] .gift-tag{opacity:0}
+.receiver-cover-art.revealing{animation:cover-reveal .85s cubic-bezier(.18,.68,.32,1) both}
+#receiver-cover .receiver-cover-art{touch-action:none}
+#receiver-cover .receiver-action{background:transparent!important;border:0!important;box-shadow:none!important;color:#fff7e4;text-shadow:0 2px 5px #38263f;font:14px 'LXGW WenKai',serif;letter-spacing:.13em;padding:10px 24px;margin:8px auto 0}
+#receiver-cover .receiver-action:after{content:"";display:block;width:9px;height:9px;transform:rotate(45deg);border-left:1px solid currentColor;border-top:1px solid currentColor;margin:6px auto;animation:gesture-y 1.8s infinite}
+.scene-gesture{position:absolute;bottom:11%;left:0;right:0;pointer-events:none;z-index:5;font-size:12px}
+#receiver-photos .memory{touch-action:none;transition:translate .2s,rotate .2s}
+#receiver-photos .memory:active{transition:none;cursor:grabbing}
+.delivery-parcel{touch-action:none}
+.delivery-parcel.lifting .parcel-lid{translate:0 calc(-1 * var(--lid-lift,0px));transition:none;rotate:-3deg}
+.gesture-up-button:before{content:"↑";display:block;font:23px/1 Georgia,serif;color:#fff5d1;animation:gesture-y 1.6s ease-in-out infinite;margin-bottom:5px}
+.cake-stage .cake-wish{touch-action:none;overflow:hidden;isolation:isolate;min-width:145px}
+.cake-stage .cake-wish.wish-holding:before{content:"";position:absolute;inset:0 auto 0 0;width:var(--hold-progress,0%);background:#ffedc340;z-index:-1;transition:width .08s linear}
+.cake-stage .story-cake{touch-action:none}
+.envelope-hit{touch-action:none}
+.envelope-hit.pulling .closed-envelope-img{opacity:calc(1 - var(--paper-visibility,0))}
+.envelope-hit.pulling .mini-paper{transform:translateY(calc(-1 * var(--paper-pull,0px))) rotate(-2deg);transition:none}
+.envelope-hit.pulling .envelope-top{transform:rotateX(135deg);z-index:2;transition:none}
+.envelope-stage .open-instruction:before{content:"↑";font:23px/1 Georgia,serif;display:block;text-align:center;margin:0 0 5px;color:#fff1d2;animation:gesture-y 1.5s ease-in-out infinite}
+#receiver-voice .record-gesture{position:absolute;left:22%;top:48%;width:58%;height:26%;border:0;border-radius:50%;background:transparent;touch-action:none;z-index:4;cursor:grab}
+.record-gesture:active{background:conic-gradient(from var(--disc-angle,0deg),#fff4df14,transparent,#ffe4aa51,transparent)}
+#receiver-voice .scene-gesture{position:static;padding:0;min-height:36px;gap:1px;margin:0 auto 3px}
+#receiver-voice .scene-gesture .gesture-motion{font-size:20px}
+#receiver-voice .voice-card.playing .scene-gesture{opacity:.55}
+.story.scroll-locked #receiver-finale{display:none}
+.finale-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff8df;text-shadow:0 2px 10px #3f2b4c}
+.finale-stage h2{font:500 clamp(23px,6vw,35px)/1.65 'LXGW WenKai','STKaiti',KaiTi,serif;letter-spacing:.13em}
+.finale-stage p{font:italic 39px 'Caveat',Georgia,serif;color:#fff3cb;margin:8px 0}
+.finale-replay{position:absolute;bottom:9%;background:transparent;border:0;color:#fff8df;font:14px 'LXGW WenKai',serif;text-shadow:0 2px 6px #38263d;letter-spacing:.12em;padding:14px;cursor:pointer}
+@media(max-height:600px){.secret-message{top:4%}.secret-message p{font-size:11px;margin:2px 0}.opening-guide{bottom:1.5%}.gate-stage{width:min(88%,54dvh)}.bird-stage{top:27%}.scene-gesture{bottom:9%;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.gesture-motion,.garden-bird,.bird-letter,.wrapped-card,.receiver-cover-art.revealing,.gesture-up-button:before,.envelope-stage .open-instruction:before{animation:none!important}.gate-leaf{transition:none}}

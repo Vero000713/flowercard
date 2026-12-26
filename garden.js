@@ -332,3 +332,110 @@ updateWritingViewport();
  $('#letter-prev').textContent='‹';$('#letter-next').textContent='›';
  resetDelivery();
 })();
+
+/* Secret garden adventure — track real finger movement, plus keyboard/tap fallbacks. */
+(()=>{
+ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+ const preview=$('#receiver-cover'),coverArt=$('#receiver-cover-art'),openCard=$('#open-card');
+ const chapter=document.createElement('div');chapter.className='secret-opening';
+ chapter.innerHTML='<div class="secret-message"><h2></h2><p>一份只属于你的生日惊喜</p></div><div class="gate-stage"><div class="gate-leaf gate-left"><img src="assets/secret-gate.webp" alt=""></div><div class="gate-leaf gate-right"><img src="assets/secret-gate.webp" alt=""></div><button class="garden-key" type="button" aria-label="顺时针转动钥匙开启花园"><span class="key-metal"><i></i></span></button></div><div class="bird-stage"><img class="garden-bird" src="assets/garden-bird.webp" alt=""><button class="bird-letter" type="button" aria-label="向下拖动贺卡"><span class="bird-envelope"><i></i></span></button></div><div class="ribbon-stage"><div class="wrapped-card"><div class="ribbon-band"></div><button class="ribbon-grip" type="button" aria-label="向右拖动丝带解开贺卡"><img src="assets/garden-ribbon.webp" alt=""></button><span class="gift-tag"></span></div></div><button type="button" class="gesture-guide opening-guide"><span class="gesture-motion"></span><span class="gesture-label"></span></button>';
+ preview.prepend(chapter);
+ const key=chapter.querySelector('.garden-key'),birdLetter=chapter.querySelector('.bird-letter'),ribbon=chapter.querySelector('.ribbon-grip'),guide=chapter.querySelector('.opening-guide'),message=chapter.querySelector('.secret-message h2');
+ const gateStage=chapter.querySelector('.gate-stage');
+ let phase='gate',token=0,openingTimers=[],angle=0;
+ const later=(fn,ms)=>{const id=token;openingTimers.push(setTimeout(()=>{if(token===id)fn()},reduced()?Math.min(ms,40):ms))};
+ function showPhase(next,label,symbol){
+  phase=next;chapter.dataset.phase=next;guide.querySelector('.gesture-label').textContent=label;guide.querySelector('.gesture-motion').textContent=symbol;
+  guide.dataset.motion=next;guide.disabled=['unlocking','taking','untying'].includes(next);
+ }
+ function resetChapter(){
+  token++;openingTimers.forEach(clearTimeout);openingTimers=[];angle=0;chapter.hidden=false;
+  preview.classList.add('secret-locked');coverArt.setAttribute('aria-hidden','true');openCard.hidden=true;
+  key.style.removeProperty('--turn-key');birdLetter.style.removeProperty('--drag-card');ribbon.style.removeProperty('--ribbon-drag');ribbon.style.removeProperty('--ribbon-fade');
+  const name=$('#recipient').value.trim();message.textContent=name?name+'，花园为你开放':'有一座花园，为你开放';
+  chapter.querySelector('.gift-tag').textContent=name||'For you';
+  showPhase('gate','按住钥匙，顺时针转动','⟳');
+ }
+ function unlock(){
+  if(phase!=='gate')return;angle=100;key.style.setProperty('--turn-key','100deg');showPhase('unlocking','秘密花园正在开启','');
+  later(()=>{showPhase('bird','按住贺卡，向下拖动','↓');message.textContent='花园来了一位小信使'},950);
+ }
+ function takeCard(){
+  if(phase!=='bird')return;showPhase('taking','收下这份心意','');birdLetter.style.setProperty('--drag-card','95px');
+  later(()=>{showPhase('ribbon','拉住丝带，向右解开','→');message.textContent='给你的小小礼物'},620);
+ }
+ function untie(){
+  if(phase!=='ribbon')return;showPhase('untying','', '');ribbon.style.setProperty('--ribbon-drag','110px');ribbon.style.setProperty('--ribbon-fade','0');
+  later(()=>{phase='card';chapter.hidden=true;preview.classList.remove('secret-locked');coverArt.removeAttribute('aria-hidden');openCard.hidden=false;coverArt.classList.remove('revealing');void coverArt.offsetWidth;coverArt.classList.add('revealing');},440);
+ }
+ // Local drag primitive. Pointer capture works on mobile, mouse and pen.
+ function gesture(el,{start=()=>true,move=()=>{},end=()=>{},cancel=()=>{},tap=()=>{}}){
+  let active=null;
+  el.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||start(e)===false)return;active={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};try{el.setPointerCapture(e.pointerId)}catch{}});
+  el.addEventListener('pointermove',e=>{if(!active||active.id!==e.pointerId)return;const dx=e.clientX-active.x,dy=e.clientY-active.y;active.moved||=Math.hypot(dx,dy)>8;move(dx,dy,e,active);active.lastX=e.clientX;active.lastY=e.clientY});
+  function finish(e,aborted){if(!active||active.id!==e.pointerId)return;const a=active;active=null;const dx=e.clientX-a.x,dy=e.clientY-a.y;if(aborted){cancel(e,a);return}if(a.moved||Math.hypot(dx,dy)>9)end(dx,dy,e,a);else tap(e,a)}
+  el.addEventListener('pointerup',e=>finish(e,false));el.addEventListener('pointercancel',e=>finish(e,true));el.addEventListener('lostpointercapture',e=>finish(e,true));
+  return ()=>{active=null};
+ }
+ let lastPolar;
+ function polar(e){const r=key.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI}
+ gesture(key,{start:e=>{if(phase!=='gate')return false;lastPolar=polar(e);return true},move:(dx,dy,e)=>{if(phase!=='gate')return;let change=polar(e)-lastPolar;while(change>180)change-=360;while(change<-180)change+=360;angle=clamp(angle+change,0,100);lastPolar=polar(e);key.style.setProperty('--turn-key',angle+'deg');if(angle>=72)unlock()},end:()=>{if(angle>=72)unlock()},tap:()=>{key.classList.remove('gesture-nudge');void key.offsetWidth;key.classList.add('gesture-nudge')}});
+ gesture(birdLetter,{start:()=>phase==='bird',move:(dx,dy)=>{birdLetter.style.setProperty('--drag-card',clamp(dy,0,110)+'px')},end:(dx,dy)=>{if(dy>45)takeCard();else birdLetter.style.setProperty('--drag-card','0px')},cancel:()=>birdLetter.style.setProperty('--drag-card','0px')});
+ gesture(ribbon,{start:()=>phase==='ribbon',move:(dx)=>{const v=clamp(Math.abs(dx),0,110);ribbon.style.setProperty('--ribbon-drag',Math.sign(dx)*v+'px');ribbon.style.setProperty('--ribbon-fade',String(1-v/145))},end:(dx)=>{if(Math.abs(dx)>45)untie();else{ribbon.style.setProperty('--ribbon-drag','0px');ribbon.style.setProperty('--ribbon-fade','1')}},cancel:()=>{ribbon.style.setProperty('--ribbon-drag','0px');ribbon.style.setProperty('--ribbon-fade','1')}});
+ // The unobtrusive text guide also works as an accessible alternative to a gesture.
+ guide.onclick=()=>{if(phase==='gate')unlock();else if(phase==='bird')takeCard();else if(phase==='ribbon')untie()};
+ for(const [el,fn] of [[key,unlock],[birdLetter,takeCard],[ribbon,untie]])el.addEventListener('click',e=>{if(e.detail===0)fn()});
+ openCard.textContent='向上滑动 · 继续';gesture(coverArt,{start:()=>phase==='card',end:(dx,dy)=>{if(dy<-50&&Math.abs(dy)>Math.abs(dx))openCard.click()}});
+ const previousStage=showStage;
+ showStage=function(stage){token++;openingTimers.forEach(clearTimeout);openingTimers=[];previousStage(stage);if(stage==='preview')resetChapter();else{chapter.hidden=true;preview.classList.remove('secret-locked')}};
+
+ // Inner gestures must never trigger the story's outer vertical swipe handler.
+ function shield(el){for(const type of ['touchstart','touchmove','touchend','touchcancel'])el.addEventListener(type,e=>e.stopPropagation(),{passive:true})}
+ function hint(text,symbol,kind){const h=document.createElement('div');h.className='gesture-guide scene-gesture';h.dataset.motion=kind;h.innerHTML='<span class="gesture-motion"></span><span class="gesture-label"></span>';h.querySelector('.gesture-motion').textContent=symbol;h.querySelector('.gesture-label').textContent=text;return h}
+ const photoScene=$('#photo-scene'),photoHint=hint('左右拨动 · 向下取出照片','↔','side');$('#receiver-photos').append(photoHint);
+ let photoGesture=null,suppressPhotoClick=0;
+ photoScene.addEventListener('pointerdown',e=>{const el=e.target.closest('.memory');if(!el||!e.isPrimary||e.button!==0)return;photoGesture={el,id:e.pointerId,x:e.clientX,y:e.clientY};try{el.setPointerCapture(e.pointerId)}catch{}});
+ photoScene.addEventListener('pointermove',e=>{if(!photoGesture||e.pointerId!==photoGesture.id)return;const {el,x,y}=photoGesture;el.style.translate=clamp(e.clientX-x,-38,38)+'px '+clamp(e.clientY-y,-12,72)+'px';el.style.rotate=clamp((e.clientX-x)*.18,-15,15)+'deg'});
+ function finishPhoto(e,cancelled){if(!photoGesture||e.pointerId!==photoGesture.id)return;const {el,x,y}=photoGesture;photoGesture=null;el.style.translate='';el.style.rotate='';const dx=e.clientX-x,dy=e.clientY-y;if(Math.hypot(dx,dy)>10)suppressPhotoClick=Date.now()+350;if(!cancelled&&dy>42&&dy>Math.abs(dx)*.7)openKeepsake('photo',[...photoScene.querySelectorAll('.memory')].indexOf(el),el)}
+ photoScene.addEventListener('pointerup',e=>finishPhoto(e,false));photoScene.addEventListener('pointercancel',e=>finishPhoto(e,true));photoScene.addEventListener('click',e=>{if(Date.now()<suppressPhotoClick){e.stopImmediatePropagation();e.preventDefault()}},true);
+ // Do not trap scrolling on empty photo-wall space.
+ for(const type of ['touchstart','touchmove','touchend','touchcancel'])photoScene.addEventListener(type,e=>{if(e.target.closest('.memory'))e.stopPropagation()},{passive:true});
+
+ const parcel=$('.delivery-parcel'),parcelOpen=$('.delivery-open');parcelOpen.textContent='向上提起盒盖';parcelOpen.classList.add('gesture-up-button');parcel.setAttribute('aria-label','按住礼盒，向上提起盒盖');
+ const clickParcel=parcel.onclick;let parcelSuppress=0;shield(parcel);
+ gesture(parcel,{start:()=>!parcel.disabled,move:(dx,dy)=>{parcel.classList.add('lifting');parcel.style.setProperty('--lid-lift',clamp(-dy,0,135)+'px')},end:(dx,dy)=>{parcelSuppress=Date.now()+350;parcel.classList.remove('lifting');parcel.style.removeProperty('--lid-lift');if(dy<-48)clickParcel()},cancel:()=>{parcel.classList.remove('lifting');parcel.style.removeProperty('--lid-lift')}});
+ parcel.onclick=e=>{if(Date.now()>parcelSuppress)clickParcel(e)};
+
+ const cake=$('#receiver-cake'),wish=$('#cake-wish'),cakeArt=$('#story-cake'),oldWish=wish.onclick;
+ let holdStart=0,holdFrame=0,holdTimer=0,holdId=null,holdDone=false,ignoreWishClick=0;
+ function completeWish(){if(cake.classList.contains('wished'))return;if(!cake.classList.contains('wish-focus'))oldWish();oldWish();wish.style.removeProperty('--hold-progress');wish.classList.remove('wish-holding')}
+ function clearHold(){cancelAnimationFrame(holdFrame);clearTimeout(holdTimer);holdId=null;wish.classList.remove('wish-holding');wish.style.removeProperty('--hold-progress')}
+ function holdTick(){if(holdId===null)return;let progress=clamp((performance.now()-holdStart)/3000,0,1);wish.style.setProperty('--hold-progress',progress*100+'%');wish.textContent=progress>=1?'松开手指，送出愿望':'按住许愿 · '+Math.max(1,Math.ceil(3*(1-progress)))+' 秒';if(progress<1)holdFrame=requestAnimationFrame(holdTick);else holdDone=true}
+ function startHold(e){if(!e.isPrimary||e.button!==0||wish.hidden||wish.disabled||holdId!==null)return;holdId=e.pointerId;holdStart=performance.now();holdDone=false;try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}if(!cake.classList.contains('wish-focus'))oldWish();wish.classList.add('wish-holding');holdTick()}
+ function endHold(e,cancelled=false){if(e.pointerId!==holdId)return;const success=(holdDone||performance.now()-holdStart>=2900)&&!cancelled;ignoreWishClick=Date.now()+600;clearHold();if(success)completeWish();else if(!cake.classList.contains('wished'))wish.textContent='按住三秒，许个愿'}
+ for(const el of [wish,cakeArt]){shield(el);el.addEventListener('pointerdown',startHold);el.addEventListener('pointerup',e=>endHold(e));el.addEventListener('pointercancel',e=>endHold(e,true));el.addEventListener('lostpointercapture',e=>endHold(e,true));}
+ wish.onclick=e=>{if(e.detail===0&&Date.now()>ignoreWishClick)completeWish()};cakeArt.onclick=e=>{if(e.detail===0&&Date.now()>ignoreWishClick)completeWish()};
+ cakeArt.setAttribute('aria-label','长按蛋糕三秒许愿');
+ new MutationObserver(()=>{if(!wish.hidden&&!cake.classList.contains('wish-focus')&&!cake.classList.contains('wished')){wish.textContent='长按三秒 · 许个愿';cakeArt.setAttribute('aria-label','长按蛋糕三秒许愿')}}).observe(wish,{attributes:true,attributeFilter:['hidden']});
+
+ const envelope=$('#envelope-button'),envelopeHint=$('#receiver-envelope .open-instruction'),oldEnvelope=envelope.onclick;let envelopeSuppress=0;
+ envelopeHint.textContent='按住信封 · 向上抽出信纸';envelope.setAttribute('aria-label','向上抽出信纸');shield(envelope);
+ gesture(envelope,{start:()=>!$('#receiver-envelope').classList.contains('opened'),move:(dx,dy)=>{envelope.classList.add('pulling');envelope.style.setProperty('--paper-pull',clamp(-dy,0,110)+'px');envelope.style.setProperty('--paper-visibility',String(clamp(-dy/80,0,1)))},end:(dx,dy)=>{envelopeSuppress=Date.now()+350;envelope.classList.remove('pulling');envelope.style.removeProperty('--paper-pull');envelope.style.removeProperty('--paper-visibility');if(dy<-45)oldEnvelope()},cancel:()=>{envelope.classList.remove('pulling');envelope.style.removeProperty('--paper-pull');envelope.style.removeProperty('--paper-visibility')}});
+ envelope.onclick=e=>{if(Date.now()>envelopeSuppress)oldEnvelope(e)};
+ const player=$('#receiver-voice .gramophone'),play=$('#voice-play');
+ const disc=document.createElement('button');disc.type='button';disc.className='record-gesture';disc.setAttribute('aria-label','沿唱片滑动，播放录音');player.append(disc);const voiceHint=hint('轻拨唱片 · 听听我的声音','↶','side');player.after(voiceHint);shield(disc);
+ let recordSuppress=0;
+ gesture(disc,{move:(dx,dy)=>{disc.style.setProperty('--disc-angle',clamp(dx*2+dy,-100,100)+'deg')},end:(dx,dy)=>{disc.style.removeProperty('--disc-angle');recordSuppress=Date.now()+350;if(Math.hypot(dx,dy)>25&&voiceAudio.paused)play.click()},cancel:()=>disc.style.removeProperty('--disc-angle')});
+ disc.onclick=()=>{if(Date.now()>recordSuppress&&voiceAudio.paused)play.click()};
+
+ // A final garden view closes the story even when the sender omitted a recording.
+ const finale=document.createElement('section');finale.id='receiver-finale';finale.className='receiver story-section finale-stage';finale.innerHTML='<div><h2>愿你的每一岁，<br>都有一座盛开的花园。</h2><p>Happy Birthday</p></div><button type="button" class="finale-replay">再走一次花园</button>';story.append(finale);
+ finale.querySelector('button').onclick=()=>showStage('preview');
+ const voiceNext=$('.replay-voice');voiceNext.textContent='走到花园尽头';voiceNext.onclick=()=>setStoryScroll(finale,'smooth');
+ const letterNext=$('#receiver-letter .scroll-hint');
+ function updateLetterExit(){letterNext.hidden=false;letterNext.dataset.scrollTarget=voiceUrl?'receiver-voice':'receiver-finale';letterNext.textContent=voiceUrl?'听听我的声音':'走到花园尽头';letterNext.classList.toggle('show',letterPages.length>0&&letterPage===letterPages.length-1)}
+ const lastShow=showLetterPage;showLetterPage=function(){lastShow();updateLetterExit()};
+ new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))updateLetterExit()},{root:story,threshold:.5}).observe($('#receiver-letter'));
+ const stageWithChapter=showStage;showStage=function(stage){clearHold();stageWithChapter(stage);if(stage==='story'){wish.textContent='长按三秒 · 许个愿';letterNext.hidden=false}};
+})();
