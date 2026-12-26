@@ -150,3 +150,38 @@ html{background:#2b253b}
 #screen-select .template{width:min(64%,calc(57dvh * .666));max-height:none}
 #screen-write .form{margin-top:8px}
 #screen-write .field{margin-bottom:6px}
+/* Six card themes, three hand-painted environments; cake light is independent. */
+.garden-world:before{background-image:var(--theme-image,url('assets/garden-twilight.webp'));transition:transform 1.5s cubic-bezier(.2,.65,.3,1),filter .7s}
+.app[data-theme="cream"] .garden-world:before{filter:saturate(.9)}
+.app[data-theme="blush"] .garden-world:before{filter:hue-rotate(-8deg) saturate(1.08)}
+.app[data-theme="tulip"] .garden-world:before{filter:hue-rotate(8deg) saturate(.92)}
+.app[data-theme="blue"] .garden-world:before{filter:saturate(.94)}
+.app[data-theme="white"] .garden-world:before{filter:saturate(.72) brightness(1.04)}
+.app[data-theme="cream"] .garden-world:after{background:linear-gradient(#5e443f60,#8e675629 42%,#3e303f53)}
+.app[data-theme="blue"] .garden-world:after,.app[data-theme="white"] .garden-world:after{background:linear-gradient(#32496f69,#50708d19 42%,#26384e5e)}
+.primary,.receiver-action{background:linear-gradient(115deg,var(--theme-accent,#ad8ebc),color-mix(in srgb,var(--theme-accent,#9270a3) 68%,#553b61))!important;box-shadow:0 0 0 1px #fff1cc,0 0 18px color-mix(in srgb,var(--theme-glow,#f9d7ad) 62%,transparent),0 9px 26px #39203444!important}
+.template.selected{box-shadow:0 0 0 1px #fff4d4,0 0 22px var(--theme-glow,#ffdeb6),0 16px 28px #3c245468}
+.garden-dots button.active{background:var(--theme-accent,#af85c6)}
+#screen-write .form{background:linear-gradient(145deg,#fff9ebfa,color-mix(in srgb,var(--theme-glow,#f3dbe7) 36%,#fffaf0))!important}
+.cake-preview:before,.story-cake:before{content:"";position:absolute;z-index:0;inset:14% 0;background:radial-gradient(ellipse,color-mix(in srgb,var(--cake-light,#ffe0d1) 70%,transparent),transparent 67%);filter:blur(18px);pointer-events:none}
+.cake-preview img,.story-cake img{position:relative;z-index:1}
+.cake-preview-name{position:relative;z-index:1}
+.gift-box{width:min(78%,360px);height:auto;aspect-ratio:1.37;margin:auto 0 1dvh;animation:gift-arrive 1.3s cubic-bezier(.2,.7,.2,1) both}
+.gift-box img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(4px 10px 5px #3c274476)}
+@keyframes gift-arrive{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:none}}
+.garden-butterfly{position:absolute;width:26px;height:20px;left:7%;top:36%;transform-style:preserve-3d;perspective:80px;animation:butterfly-path 15s ease-in-out infinite;opacity:.85;filter:drop-shadow(0 0 4px #ffe9af)}
+.garden-butterfly.butterfly-1{left:77%;top:65%;transform:scale(.74);animation-delay:-8s;animation-duration:19s}
+.garden-butterfly i{position:absolute!important;top:0!important;left:0!important;width:50%!important;height:100%!important;border-radius:85% 18% 75% 28%!important;background:radial-gradient(ellipse at bottom right,#d19edc,#ffe4e8 57%,#fff3ba)!important;box-shadow:inset 0 0 0 1px #a67eab75!important;opacity:1!important;transform-origin:right center;animation:wing-flap .38s ease-in-out infinite alternate!important}
+.garden-butterfly i:nth-child(2){left:50%!important;transform-origin:left center;border-radius:18% 85% 28% 75%!important;animation-name:wing-flap-right!important}
+@keyframes wing-flap{from{transform:rotateY(8deg)}to{transform:rotateY(76deg)}}@keyframes wing-flap-right{from{transform:rotateY(-8deg)}to{transform:rotateY(-76deg)}}@keyframes butterfly-path{0%,100%{translate:0 0;rotate:-10deg;opacity:0}15%,80%{opacity:.86}45%{translate:50px -38px;rotate:12deg}70%{translate:-10px 28px;rotate:-18deg}}
+@media(prefers-reduced-motion:reduce){.garden-butterfly{display:none}.gift-box{animation:none!important}}
+.garden-world:before{background-image:var(--theme-image,url('assets/garden-twilight.webp')),url('assets/garden-twilight.webp')}
+.garden-world:after{background:linear-gradient(180deg,#3a275a63 0%,#51406119 25%,#5a35501c 65%,#422c4f5c 100%)}
+.app[data-theme="cream"] .gramophone img,.app[data-theme="cream"] .closed-envelope-img,.app[data-theme="blush"] .gramophone img,.app[data-theme="blush"] .closed-envelope-img{filter:hue-rotate(14deg) saturate(.86)}
+.app[data-theme="blue"] .gramophone img,.app[data-theme="blue"] .closed-envelope-img,.app[data-theme="white"] .gramophone img,.app[data-theme="white"] .closed-envelope-img{filter:hue-rotate(-23deg) saturate(.8)}
+.envelope-body,.envelope-fold,.envelope-top{background:linear-gradient(140deg,color-mix(in srgb,var(--theme-glow,#e8c6e7) 68%,#fff5e7),var(--theme-accent,#b891c7))!important}
+.letter-object .envelope-fold:after{background:linear-gradient(130deg,var(--theme-accent,#b891c7),var(--theme-glow,#ead1ed))!important}
+.garden-paper{background:linear-gradient(145deg,#fffdf3,color-mix(in srgb,var(--theme-glow,#f7e6e0) 21%,#fffaf0))!important}
+.garden-paper:before{border-color:color-mix(in srgb,var(--theme-accent,#bfa0b5) 65%,transparent)}
+.story-cake:before{width:100%;height:100%;transform:none;left:0;top:0;aspect-ratio:auto}
+.intro h1,.flow h1,.flow>p,.intro p,.steps{text-shadow:0 2px 5px #44304fe0,0 0 16px #39264080}
