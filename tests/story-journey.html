@@ -12,8 +12,8 @@ run.onclick=async()=>{
  click('.garden-start');click('#next');set('#recipient','桃子');set('#message','愿你每天都有花开');set('#sender','小雨');click('#done');click('#to-cake-form');click('#cake-next');click('#voice-next');
  const message='愿你在新的日子里，拥有许多温柔和快乐。即使偶尔遇到不如意，也记得给自己一点时间。'.repeat(6).slice(0,300);
  set('#letter-text',message);click('#start-preview');click('#open-card');await wait(1100);
- ok(!q('#receiver-story').hidden,'cover opens');click('#story-cake');await wait(280);ok(q('#receiver-cake').classList.contains('wish-focus'),'cake wish spotlight');click('#cake-wish');await wait(430);ok(q('#receiver-cake').classList.contains('wished'),'wish completed');
- click('#receiver-cake .scroll-hint');await wait(430);ok(q('.scene-veil').classList.contains('passing'),'petal scene transition');await wait(650);click('#envelope-button');await wait(2200);
+ ok(!q('#receiver-story').hidden,'cover opens');await wait(1400);ok(q('#receiver-cake').classList.contains('delivery-arrived')&&w.getComputedStyle(q('#story-cake')).visibility==='hidden','cat delivers gift, cake hidden');ok(q('.delivery-cat img').naturalWidth>0&&!q('.delivery-cat').classList.contains('cat-fallback'),'original kitten asset loaded');click('.delivery-parcel');await wait(440);ok(q('#receiver-cake').classList.contains('delivery-opening'),'actual parcel lid lifts');await wait(850);ok(q('#receiver-cake').classList.contains('delivery-revealed')&&!q('#cake-wish').hidden,'selected cake revealed after opening');click('#story-cake');await wait(280);ok(q('#receiver-cake').classList.contains('wish-focus')&&!q('.wish-light'),'cake wish without false candle flame');click('#cake-wish');await wait(430);ok(q('#receiver-cake').classList.contains('wished'),'wish completed');
+ click('#receiver-cake .scroll-hint');await wait(120);ok(q('#receiver-cake').classList.contains('scene-departure')&&!q('.scene-veil'),'foreground-only scene transition');await wait(850);click('#envelope-button');await wait(2200);
  ok(q('#receiver-envelope').classList.contains('opened')&&!q('#receiver-story').classList.contains('scroll-locked'),'envelope opens and paper unfolds');
  const pages=Number(q('#letter-page-count').textContent.split('/')[1]);ok(pages>1,'long letter paginated: '+pages);
  const first=q('#letter-copy').textContent,paper=q('.garden-paper'),r=paper.getBoundingClientRect(),x=r.left+r.width*.7,y=r.top+r.height*.45;
@@ -21,7 +21,7 @@ run.onclick=async()=>{
  swipe(-1);await wait(680);ok(q('#letter-page-count').textContent.startsWith('2 /')&&q('#letter-copy').textContent!==first,'left swipe turns to page 2');
  swipe(1);await wait(680);ok(q('#letter-copy').textContent===first,'right swipe returns page 1');
  let reconstructed=first;for(let i=1;i<pages;i++){click('#letter-next');await wait(620);reconstructed+=q('#letter-copy').textContent}
- ok(reconstructed===message,'all letter text preserved');ok(q('#letter-next').disabled,'last page boundary');
+ ok(reconstructed===message,'all letter text preserved');ok(q('#letter-next').disabled,'last page boundary');ok(!q('.garden-butterfly'),'no artificial butterflies');
  }catch(e){rows.push('ERROR '+e.message);result.textContent=rows.join('\n')}finally{run.disabled=false}
 };
 </script></html>

@@ -6,7 +6,7 @@ home.innerHTML='<div><h1>生日快乐</h1><p class="latin">Happy Birthday</p></d
 gardenApp.prepend(home);
 const world=document.createElement('div');world.className='garden-world';world.setAttribute('aria-hidden','true');gardenApp.prepend(world);
 const particles=document.createElement('div');particles.className='garden-particles';particles.setAttribute('aria-hidden','true');
-particles.innerHTML=Array.from({length:16},(_,i)=>'<i style="--x:'+((i*37+9)%100)+'%;--s:'+(6+i%5*2)+'px;--t:'+(9+i%7)+'s;--delay:'+(-i*1.7)+'s"></i>').join('');gardenApp.append(particles);for(let i=0;i<2;i++){const butterfly=document.createElement('span');butterfly.className='garden-butterfly butterfly-'+i;butterfly.setAttribute('aria-hidden','true');butterfly.innerHTML='<i></i><i></i>';particles.append(butterfly)}
+particles.innerHTML=Array.from({length:12},(_,i)=>'<i style="--x:'+((i*37+9)%100)+'%;--s:'+(5+i%4*2)+'px;--t:'+(11+i%7)+'s;--delay:'+(-i*1.7)+'s"></i>').join('');gardenApp.append(particles);
 gardenApp.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=gardenApp.getBoundingClientRect();gardenApp.style.setProperty('--garden-x',((e.clientX-r.left)/r.width-.5)*10+'px');gardenApp.style.setProperty('--garden-y',((e.clientY-r.top)/r.height-.5)*7+'px')});
 const baseStage=showStage;
 showStage=function(stage){home.hidden=stage!=='home';gardenApp.dataset.stage=stage;applyGardenTheme();baseStage(stage);if(stage==='photos')requestAnimationFrame(()=>layoutMemories($('#photo-preview')));if(stage==='story'){checkCakeImages();requestAnimationFrame(()=>layoutMemories($('#photo-scene')));$('#receiver-cake').classList.remove('wished');$('#cake-wish').textContent='许个愿 ✧';$('#cake-wish').disabled=false}};
@@ -238,43 +238,42 @@ updateWritingViewport();
   if(dir>0&&!story.hidden&&visibleStorySections()[currentStoryIndex(visibleStorySections())]===letter&&letterPage<letterPages.length-1){turnHint.classList.remove('nudge');void turnHint.offsetWidth;turnHint.classList.add('nudge');return false}
   return oldStep(dir)
  };
- // A brief, theme-coloured wash of petals reveals the next scene without scaling the garden.
- const veil=document.createElement('div');veil.className='scene-veil';veil.setAttribute('aria-hidden','true');
- veil.innerHTML='<div class="veil-left"></div><div class="veil-right"></div>'+Array.from({length:12},(_,i)=>'<i style="--i:'+i+';--y:'+((i*31+8)%100)+'%;--r:'+(i*41)+'deg"></i>').join('');
- gardenApp.append(veil);
+ // Scene changes animate the foreground only; the illustrated garden stays still.
  let sceneToken=0,sceneTimers=[];
- function clearScene(){sceneToken++;sceneTimers.forEach(clearTimeout);sceneTimers=[];veil.classList.remove('passing');gardenApp.classList.remove('wishing');}
+ function clearScene(){sceneToken++;sceneTimers.forEach(clearTimeout);sceneTimers=[];document.querySelectorAll('.scene-departure,.scene-arrival').forEach(el=>el.classList.remove('scene-departure','scene-arrival'));gardenApp.classList.remove('wishing');}
  const oldScroll=setStoryScroll;
  setStoryScroll=function(sec,behavior='smooth'){
   if(behavior!=='smooth'||reduced()||story.hidden||sec.id==='receiver-letter'){oldScroll(sec,behavior);return}
   if(storyAnimating)return;
+  const current=visibleStorySections()[currentStoryIndex(visibleStorySections())];
+  if(current===sec)return;
   const token=++sceneToken;
-  clearTimeout(storyAnimTimer);storyAnimating=true;veil.classList.remove('passing');void veil.offsetWidth;veil.classList.add('passing');
+  clearTimeout(storyAnimTimer);storyAnimating=true;current?.classList.add('scene-departure');
   sceneTimers.push(setTimeout(()=>{
    if(token!==sceneToken)return;
-   oldScroll(sec,'instant');storyAnimating=true;
+   oldScroll(sec,'instant');storyAnimating=true;current?.classList.remove('scene-departure');
    sec.classList.remove('scene-arrival');void sec.offsetWidth;sec.classList.add('scene-arrival');
-  },370),setTimeout(()=>{if(token===sceneToken){storyAnimating=false;veil.classList.remove('passing')}},950));
+  },225),setTimeout(()=>{if(token===sceneToken){storyAnimating=false;sec.classList.remove('scene-arrival')}},760));
  };
  // Two-step wish: invite a quiet moment, then celebrate with petals and a luminous pulse.
  const wishText=document.createElement('p');wishText.className='wish-invitation';wishText.setAttribute('aria-live','polite');wishText.hidden=true;cake.append(wishText);
- const wishLight=document.createElement('span');wishLight.className='wish-light';wishLight.setAttribute('aria-hidden','true');cakeArt.append(wishLight);
+ 
  const cakeNext=cake.querySelector('.scroll-hint');
  cakeArt.setAttribute('role','button');cakeArt.setAttribute('tabindex','0');cakeArt.setAttribute('aria-label','点一下蛋糕许愿');
  let wishState=0,wishTimer;
  function resetWish(){
   clearTimeout(wishTimer);wishState=0;cake.classList.remove('wish-focus','wished','wish-celebration');
-  gardenApp.classList.remove('wishing');wishText.hidden=true;wish.textContent='点一下蛋糕，许个愿';wish.disabled=false;cakeNext.textContent='下一页';cakeArt.setAttribute('aria-label','点一下蛋糕许愿');
+  gardenApp.classList.remove('wishing');wishText.hidden=true;wish.textContent='许个愿';wish.disabled=false;cakeNext.textContent='继续';cakeArt.setAttribute('aria-label','点一下蛋糕许愿');
  }
  function makeWish(){
   if(wishState===2)return;
   if(wishState===0){
    wishState=1;cake.classList.add('wish-focus');gardenApp.classList.add('wishing');
-   wishText.hidden=false;wishText.textContent='把这一刻留给自己，悄悄许个愿。';wish.textContent='愿望许好啦 ✧';cakeArt.setAttribute('aria-label','完成许愿');return
+   wishText.hidden=false;wishText.textContent='闭上眼睛，悄悄许个愿。';wish.textContent='愿望许好啦';cakeArt.setAttribute('aria-label','完成许愿');return
   }
   wishState=2;cake.classList.remove('wish-focus');cake.classList.add('wished','wish-celebration');gardenApp.classList.remove('wishing');
-  wishText.textContent='愿你所愿，皆有花开。';wish.textContent='愿望已寄出 ♡';wish.disabled=true;
-  cakeArt.setAttribute('aria-label','愿望已寄出');cakeNext.textContent='收下这封信 ↓';
+  wishText.textContent='愿你所愿，皆有花开。';wish.textContent='愿望已寄出';wish.disabled=true;
+  cakeArt.setAttribute('aria-label','愿望已寄出');cakeNext.textContent='收下这封信';
   const r=cakeArt.getBoundingClientRect();gardenBloom(r.left+r.width/2,r.top+r.height*.4,24);
   if(!reduced())for(let i=0;i<24;i++){const p=document.createElement('i');p.className='wish-confetti';p.setAttribute('aria-hidden','true');p.style.cssText='--x:'+((i*19+7)%100)+'%;--r:'+(i*43)+'deg;--d:'+(i%9*.075)+'s;--c:'+['#f4c0cc','#ffe7b4','#d5c5ee','#a9c7ac','#fff2dc'][i%5];cake.append(p);setTimeout(()=>p.remove(),2100)}
   wishTimer=setTimeout(()=>cake.classList.remove('wish-celebration'),1750);
@@ -292,4 +291,44 @@ updateWritingViewport();
   gardenApp.classList.toggle('wishing',current===cake&&wishState===1);
  },{passive:true});
  resetWish();
+})();
+
+/* A little garden messenger brings the birthday parcel before revealing the chosen cake. */
+(()=>{
+ const cake=$('#receiver-cake'),art=$('#story-cake'),wish=$('#cake-wish'),next=cake.querySelector('.scroll-hint'),greeting=cake.querySelector('.cake-greeting');
+ const delivery=document.createElement('div');delivery.className='birthday-delivery';
+ delivery.innerHTML='<h2 class="delivery-title">有份礼物送给你</h2><div class="delivery-floor"><div class="delivery-cat" aria-hidden="true"><img src="assets/garden-kitten.webp" alt=""></div><button class="delivery-parcel" type="button" aria-label="拆开生日礼盒"><span class="parcel-layer parcel-base"><img alt=""></span><span class="parcel-layer parcel-lid"><img alt=""></span></button></div><button class="delivery-open" type="button">拆开礼盒</button>';
+ for(const img of delivery.querySelectorAll('.parcel-layer img'))img.src=gardenObjects.gift;
+ const cat=delivery.querySelector('.delivery-cat img');
+ cat.onerror=()=>{if(cat.dataset.fallback)return;cat.dataset.fallback='true';cat.src=gardenObjects.gift;cat.parentElement.classList.add('cat-fallback')};
+ cake.append(delivery);
+ const parcel=delivery.querySelector('.delivery-parcel'),open=delivery.querySelector('.delivery-open');
+ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let deliveryState='waiting',timer,readyTimer;
+ function resetDelivery(){
+  clearTimeout(timer);clearTimeout(readyTimer);deliveryState='waiting';cake.classList.remove('delivery-arrived','delivery-opening','delivery-revealed');
+  delivery.hidden=false;parcel.disabled=true;open.disabled=true;art.setAttribute('aria-hidden','true');art.tabIndex=-1;wish.hidden=true;next.hidden=true;greeting.setAttribute('aria-hidden','true');
+ }
+ function arrive(){
+  if(deliveryState!=='waiting'||story.hidden)return;
+  deliveryState='arriving';cake.classList.add('delivery-arrived');
+  readyTimer=setTimeout(()=>{if(deliveryState==='arriving'){deliveryState='ready';parcel.disabled=false;open.disabled=false}},reduced()?30:1150);
+ }
+ function revealGift(){
+  if(deliveryState!=='ready')return;deliveryState='opening';parcel.disabled=true;open.disabled=true;
+  cake.classList.add('delivery-opening');const r=parcel.getBoundingClientRect();gardenBloom(r.left+r.width*.5,r.top+r.height*.33,13);
+  timer=setTimeout(()=>{
+   if(deliveryState!=='opening')return;
+   deliveryState='revealed';cake.classList.add('delivery-revealed');delivery.hidden=true;art.removeAttribute('aria-hidden');art.tabIndex=0;greeting.removeAttribute('aria-hidden');wish.hidden=false;next.hidden=false;
+   art.animate(reduced()?[{opacity:1},{opacity:1}]:[{opacity:0,transform:'translateY(38px) scale(.68)'},{opacity:1,transform:'translateY(-7px) scale(1.035)',offset:.78},{opacity:1,transform:'none'}],{duration:reduced()?1:700,easing:'cubic-bezier(.18,.7,.32,1)'});
+  },reduced()?30:850);
+ }
+ parcel.onclick=revealGift;open.onclick=revealGift;
+ const previousStage=showStage;showStage=function(stage){resetDelivery();previousStage(stage);if(stage==='story')requestAnimationFrame(()=>{if(!cake.hidden&&visibleStorySections()[currentStoryIndex(visibleStorySections())]===cake)arrive()})};
+ if('IntersectionObserver' in window)new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting&&e.intersectionRatio>.45))arrive()},{root:story,threshold:.5}).observe(cake);
+ const previousStep=stepStory;
+ stepStory=function(dir){if(dir>0&&!story.hidden&&visibleStorySections()[currentStoryIndex(visibleStorySections())]===cake&&deliveryState!=='revealed'){if(deliveryState==='ready'){open.classList.remove('delivery-nudge');void open.offsetWidth;open.classList.add('delivery-nudge')}return false}return previousStep(dir)};
+ for(const btn of document.querySelectorAll('.scroll-hint')){const scene=btn.closest('.story-section');if(scene===cake)continue;btn.textContent=scene.id==='receiver-letter'?'听听我的声音':'继续';}
+ $('#letter-prev').textContent='‹';$('#letter-next').textContent='›';
+ resetDelivery();
 })();
