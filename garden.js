@@ -209,7 +209,7 @@ updateWritingViewport();
  }
  $('#letter-prev').onclick=()=>turnPage(-1);$('#letter-next').onclick=()=>turnPage(1);
  paper.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button!==0||e.target.closest('button')||letterPages.length<2||turning)return;
+  if(e.pointerType==='touch'||!e.isPrimary||e.button!==0||e.target.closest('button')||letterPages.length<2||turning)return;
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,horizontal:false};
  });
  paper.addEventListener('pointermove',e=>{
@@ -230,6 +230,31 @@ updateWritingViewport();
  }
  paper.addEventListener('pointerup',e=>endDrag(e));paper.addEventListener('pointercancel',e=>endDrag(e,true));
  paper.addEventListener('lostpointercapture',e=>{if(drag)endDrag(e,true)});
+ // Native touch events are authoritative on mobile, isolated from the story's vertical gesture.
+ let swipe=null;
+ const clearSwipe=()=>{swipe=null;paper.classList.remove('dragging');paper.style.removeProperty('--drag-x')};
+ paper.addEventListener('touchstart',e=>{
+  e.stopPropagation();
+  if(e.touches.length!==1||e.target.closest('button')||letterPages.length<2||turning){clearSwipe();return}
+  const t=e.touches[0];swipe={id:t.identifier,x:t.clientX,y:t.clientY,axis:null};
+ },{passive:true});
+ paper.addEventListener('touchmove',e=>{
+  e.stopPropagation();
+  if(!swipe)return;const t=[...e.touches].find(t=>t.identifier===swipe.id);if(!t)return;
+  const dx=t.clientX-swipe.x,dy=t.clientY-swipe.y;
+  if(!swipe.axis&&Math.max(Math.abs(dx),Math.abs(dy))>8)swipe.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
+  if(swipe.axis==='x'){
+   if(e.cancelable)e.preventDefault();const valid=dx<0?letterPage<letterPages.length-1:letterPage>0;
+   paper.style.setProperty('--drag-x',Math.max(-62,Math.min(62,dx*(valid?.42:.10)))+'px');paper.classList.add('dragging');
+  }
+ },{passive:false});
+ paper.addEventListener('touchend',e=>{
+  e.stopPropagation();if(!swipe)return;const t=[...e.changedTouches].find(t=>t.identifier===swipe.id);if(!t)return;
+  const dx=t.clientX-swipe.x,dy=t.clientY-swipe.y,axis=swipe.axis;clearSwipe();
+  if(axis!=='y'&&Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)*1.1){if(e.cancelable)e.preventDefault();turnPage(dx<0?1:-1)}
+ },{passive:false});
+ paper.addEventListener('touchcancel',e=>{e.stopPropagation();clearSwipe()},{passive:true});
+
  document.addEventListener('keydown',e=>{
   if(story.hidden||visibleStorySections()[currentStoryIndex(visibleStorySections())]!==letter||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,[contenteditable]'))return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(turnPage(e.key==='ArrowLeft'?-1:1))e.preventDefault()}

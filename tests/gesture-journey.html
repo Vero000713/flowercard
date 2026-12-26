@@ -21,7 +21,7 @@ run.onclick=async()=>{
  function pointer(el,type,x,y){el.dispatchEvent(new w.PointerEvent(type,{bubbles:true,pointerId:1,pointerType:'touch',isPrimary:true,button:0,clientX:x,clientY:y}))}
  function drag(el,dx,dy){const [x,y]=pos(el);pointer(el,'pointerdown',x,y);pointer(el,'pointermove',x+dx*.45,y+dy*.45);pointer(el,'pointermove',x+dx,y+dy);pointer(el,'pointerup',x+dx,y+dy)}
  enterMixed(d,w);await wait(350);
- ok(q('#photo-count').textContent==='6 / 6','upload capped at six');ok(d.querySelectorAll('#photo-preview .carousel-photo').length===6,'six preview frames');
+ ok(q('#photo-input').multiple,'native file picker allows multiple files');ok(q('#photo-count').textContent==='6 / 6','upload capped at six');ok(d.querySelectorAll('#photo-preview .carousel-photo').length===6,'six preview frames');
  ok(q('#write-cover .cover-recipient').textContent.trim()==='To 桃子'&&!q('#write-cover .cover-message')&&!q('#write-cover .cover-sender'),'cover has only To recipient');
  ok(q('#message').closest('.field').hidden&&q('#sender').closest('.field').hidden,'unnecessary cover fields hidden');
  const frameRatios=scene=>[...d.querySelectorAll(scene+' .carousel-picture')].every(box=>{const im=box.querySelector('img');return im.naturalWidth&&Math.abs(box.clientWidth/box.clientHeight-im.naturalWidth/im.naturalHeight)<.04});
@@ -37,11 +37,8 @@ run.onclick=async()=>{
  await wait(2200);ok(q('.secret-opening').hidden&&!q('#open-card').hidden,'bird automatically reveals personalized card');
  const tag=q('#receiver-cover-art .cover-recipient'),coverBox=q('#receiver-cover-art .cover').getBoundingClientRect();
  ok(tag.getBoundingClientRect().top>coverBox.top+coverBox.height*.70,'To recipient is below the bouquet');
- ok(!q('#garden-sound-toggle').hidden,'sound controls visible during receiver experience');
- ok(q('#app').dataset.sound==='on','music audio engine running after interaction');
- ok(['gate','sparkle','paper'].includes(q('#app').dataset.lastSound),'gesture-triggered sound played');
- q('#garden-sound-toggle').click();ok(q('#app').dataset.sound==='off','mute switches sounds off');q('#garden-sound-toggle').click();
- 
+ ok(!q('#garden-sound-toggle')&&!w.gardenSoundAssets,'no music or sound-effects UI or assets loaded');
+ ok(q('#voice-audio')!==null,'recorded voice playback retained');
  drag(q('#receiver-cover-art'),0,-85);await wait(2300);ok(!q('#receiver-story').hidden&&d.querySelectorAll('#photo-scene .carousel-photo').length===6,'six photos enter carousel');
  ok(q('#photo-scene .carousel-shell').naturalWidth>0,'carousel artwork loaded');ok(frameRatios('#photo-scene'),'receiver frames match native portrait, landscape and square ratios');
  const front=q('#photo-scene .carousel-photo[data-index="0"]'),scene=q('#photo-scene'),firstX=front.style.getPropertyValue('--cx');await wait(1800);ok(front.style.getPropertyValue('--cx')!==firstX,'carousel rotates automatically');const activeBefore=q('#photo-scene .carousel-photo[tabindex="0"]'),[ax,ay]=pos(activeBefore);pointer(activeBefore,'pointerdown',ax,ay);const heldX=front.style.getPropertyValue('--cx');await wait(500);ok(front.style.getPropertyValue('--cx')===heldX,'touch immediately pauses rotation');pointer(activeBefore,'pointermove',ax-130,ay);ok(front.style.getPropertyValue('--cx')!==heldX,'finger moves carousel');pointer(activeBefore,'pointerup',ax-130,ay);await wait(650);const active=q('#photo-scene .carousel-photo[tabindex="0"]');active.click();await wait(450);ok(q('.garden-lightbox').open,'tap opens photo lightbox');q('.garden-view-close').click();await wait(200);
@@ -50,7 +47,7 @@ run.onclick=async()=>{
  const wish=q('#cake-wish'),[wx,wy]=pos(wish);pointer(wish,'pointerdown',wx,wy);await wait(1200);ok(q('#receiver-cake').classList.contains('wish-focus')&&parseFloat(wish.style.getPropertyValue('--hold-progress'))>10,'hold progress and spotlight');await wait(2050);pointer(wish,'pointerup',wx,wy);await wait(350);ok(q('#receiver-cake').classList.contains('wished'),'release after three seconds makes wish');
  click('#receiver-cake .scroll-hint');await wait(1000);ok(q('.paper-envelope-closed').naturalWidth>0&&q('.paper-envelope-front').naturalWidth>0,'matching envelope textures loaded');drag(q('#envelope-button'),0,-90);await wait(2350);ok(!q('#receiver-story').classList.contains('scroll-locked'),'upward gesture opens envelope');
  const pages=Number(q('#letter-page-count').textContent.split('/')[1]);ok(pages>1,'long letter paginated: '+pages);
- const first=q('#letter-copy').textContent,paper=q('.garden-paper');drag(paper,-105,0);await wait(720);ok(q('#letter-page-count').textContent.startsWith('2 /'),'left swipe to page 2');drag(paper,105,0);await wait(720);ok(q('#letter-copy').textContent===first,'right swipe returns page 1');
+ const first=q('#letter-copy').textContent,paper=q('.garden-paper');function touchSwipe(el,dx){const [x,y]=pos(el);const dispatch=(type,xx)=>{const t=new w.Touch({identifier:2,target:el,clientX:xx,clientY:y});el.dispatchEvent(new w.TouchEvent(type,{bubbles:true,cancelable:true,touches:type==='touchend'?[]:[t],changedTouches:[t]}))};dispatch('touchstart',x);dispatch('touchmove',x+dx*.5);dispatch('touchmove',x+dx);dispatch('touchend',x+dx)}touchSwipe(q('#letter-copy'),-105);await wait(720);ok(q('#letter-page-count').textContent.startsWith('2 /'),'left swipe to page 2');touchSwipe(q('#letter-copy'),105);await wait(720);ok(q('#letter-copy').textContent===first,'right swipe returns page 1');
  let reconstructed=first;for(let i=1;i<pages;i++){click('#letter-next');await wait(650);reconstructed+=q('#letter-copy').textContent}
  ok(reconstructed===message,'all letter text preserved');ok(q('#receiver-letter .scroll-hint').classList.contains('show'),'last page has finale navigation');click('#receiver-letter .scroll-hint');await wait(1300);ok(Math.abs(q('#receiver-story').scrollTop-q('#receiver-finale').offsetTop)<4,'final garden appears');
  }catch(e){rows.push('ERROR '+e.message);result.textContent=rows.join('\n')}finally{run.disabled=false}

@@ -25,7 +25,7 @@ window.gardenV2Art={"carousel":"data:image/webp;base64,UklGRpKJAgBXRUJQVlA4WAoAA
  $('#done').onclick=()=>showStage('photos');
  const style=document.createElement('style');
  style.textContent=`
- .cover .cover-recipient.cover-recipient-only{font-size:4.8cqw;gap:.3em;letter-spacing:.04em}
+ .cover .cover-recipient.cover-recipient-only{top:75.5%;bottom:15%;left:12%;right:12%;font-size:4.8cqw;gap:.3em;letter-spacing:.04em}
  .cover .cover-recipient-only.long-name{font-size:4cqw}
  .cover-to{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;font-size:1.08em;flex:none}
  #screen-write .preview-area .cover{width:min(68%,260px);flex:none}
@@ -136,7 +136,7 @@ window.gardenV2Art={"carousel":"data:image/webp;base64,UklGRpKJAgBXRUJQVlA4WAoAA
  layoutMemories=function(scene){const d=sceneData.get(scene);if(d){sizeFrames(scene);draw(scene,d.angle)}};
  renderPhotos=function(){
   $('#photo-list').innerHTML=Array.from({length:6},(_,i)=>photos[i]?'<div class="photo-item"><img src="'+photos[i].url+'" alt="照片 '+(i+1)+'"><button type="button" data-remove="'+i+'" aria-label="删除照片 '+(i+1)+'">×</button></div>':'<button type="button" class="photo-add-slot" data-add="'+i+'" aria-label="添加照片">＋</button>').join('');
-  $('#photo-count').textContent=photos.length+' / 6';build($('#photo-preview'));
+  $('#photo-count').textContent=photos.length+' / 6';$('#photo-input').disabled=photos.length>=6;$('.photo-batch').classList.toggle('full',photos.length>=6);$('#photo-upload-status').textContent=photos.length>=6?'已添加满 6 张，可删除后重新选择。':photos.length?'已添加 '+photos.length+' 张，可继续多选。':'';build($('#photo-preview'));
  };
  playPhotos=function(){
   clearTimeout(photosHintTimer);const c=cakes[selectedCake],im=$('#story-cake-img');im.src=c.src;im.alt=c.name;
@@ -152,6 +152,9 @@ window.gardenV2Art={"carousel":"data:image/webp;base64,UklGRpKJAgBXRUJQVlA4WAoAA
  if(art.giftClosed&&art.giftBare){
   parcel.querySelector('.parcel-base').replaceChildren(makeImage(art.giftBare,'gift-bare-art'));
   parcel.querySelector('.parcel-lid').replaceChildren(makeImage(art.giftBare,'gift-bare-art'));
+  const parts=document.createElement('span');parts.className='gift-box-parts';
+  const cavity=document.createElement('span');cavity.className='gift-box-cavity';
+  parts.append(cavity,parcel.querySelector('.parcel-base'),parcel.querySelector('.parcel-lid'));parcel.append(parts);
   parcel.append(makeImage(art.giftClosed,'closed-gift-art'));
   if(art.ribbon){const rib=document.createElement('span');rib.className='gift-ribbon-assembly';rib.append(makeImage(art.ribbon,'gift-ribbon-art'));parcel.append(rib)}
   if(art.cat)cat.append(makeImage(art.cat,'cat-sitting'));

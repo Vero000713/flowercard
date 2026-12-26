@@ -268,11 +268,11 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 <body><main class="app layout-a" id="app"><div class="steps"><b id="step1">01 选封面</b><span class="line"></span><span id="step2">02 写封面</span></div><section class="intro"><span class="eyebrow" id="eyebrow">Choose a cover</span><h1 id="heading">先选一束花</h1><p id="subheading">选一张喜欢的贺卡，再写下属于你们的祝福。</p></section><div id="screen-select"><div class="templates" id="templates"></div><p class="feature" id="flower-note"></p><div class="bottom"><button class="primary" id="next" type="button">用这张封面，写祝福 →</button></div></div><div id="screen-write" hidden><div class="preview-area"><div class="preview-label">实时预览 · 输入后立即更新</div><div class="cover" id="write-cover"></div></div><div class="form"><div class="field"><label for="recipient">收信人 <small>选填</small></label><input id="recipient" maxlength="12" placeholder="例如：桃子，会自动加上“致”"></div><div class="field"><label for="message">封面上的一句话 <small>必填</small></label><select id="choices" aria-label="选择封面祝福"><option value="">自己写一句</option></select><textarea id="message" maxlength="22" placeholder="写一句只属于她的祝福"></textarea><p class="helper" id="counter">0 / 22 字</p></div></div><div class="bottom"><button class="primary" id="done" type="button">保存封面，继续添加照片 →</button><button class="back" id="back" type="button">← 返回选封面</button></div></div>
 <section id="photo-form" class="flow" hidden>
  <div class="flow-head"><button type="button" id="photo-back" class="back">← 返回封面</button><span>03 / 06</span></div>
- <h1>放进你们的照片</h1><p>最多六张，左右滑动欣赏回忆。</p>
- <input id="photo-input" type="file" accept="image/*" multiple hidden aria-label="选择照片">
+ <h1>放进你们的照片</h1><p>最多六张，可一次选择多张照片。</p>
+ <input id="photo-input" type="file" accept="image/*" multiple aria-label="批量选择照片">
  <div class="preview-label">照片排版预览</div><div class="photo-preview-page"><div id="photo-preview" class="photo-scene count-0"></div></div>
- <div class="photo-slots-label">上传照片 <span id="photo-count">0 / 6</span></div><div id="photo-list" class="photo-list"></div>
- <button id="add-photo" type="button" hidden>添加照片</button>
+ <div class="photo-slots-label"><label class="photo-batch" for="photo-input">＋ 批量选照片</label><span id="photo-count">0 / 6</span></div><div id="photo-list" class="photo-list"></div>
+ <button id="add-photo" type="button" hidden>添加照片</button><p id="photo-upload-status" class="photo-upload-status" role="status"></p>
  <div class="bottom"><button id="to-cake-form" type="button" class="primary">下一步，挑个蛋糕 →</button></div>
 </section>
 <section id="cake-form" class="flow cake-flow" hidden>
@@ -485,6 +485,7 @@ $('#photo-input').onchange=e=>{
  const files=[...e.target.files].filter(file=>file.type.startsWith('image/'));
  for(const file of files.slice(0,6-photos.length))photos.push({url:URL.createObjectURL(file)});
  e.target.value='';renderPhotos();
+ $('#photo-upload-status').textContent=files.length>0&&photos.length===6?'已添加满 6 张，可删除后重新选择。':photos.length?'已添加 '+photos.length+' 张，可继续多选。':'';
 };
 $('#photo-list').onclick=e=>{if(e.target.closest('[data-add]')){$('#photo-input').click();return}const b=e.target.closest('[data-remove]');if(!b)return;const [removed]=photos.splice(Number(b.dataset.remove),1);URL.revokeObjectURL(removed.url);renderPhotos()};
 $('#to-cake-form').onclick=()=>showStage('cake-form');
@@ -589,5 +590,5 @@ addEventListener('keydown',e=>{
  $('#letter-next').onclick=()=>{if(letterPage<letterPages.length-1){letterPage++;showLetterPage()}};
 if('IntersectionObserver' in window){const reveal=new IntersectionObserver(entries=>entries.forEach(en=>{if(en.isIntersecting)en.target.classList.add('in');if(en.target.id==='receiver-letter'){const hint=en.target.querySelector('.scroll-hint');if(hint)hint.classList.toggle('show',en.isIntersecting&&!!voiceUrl&&letterPage===letterPages.length-1)}}),{threshold:.3});document.querySelectorAll('.story-section').forEach(sec=>reveal.observe(sec));}
 addEventListener('resize',()=>{layoutMemories($('#photo-preview'));layoutMemories($('#photo-scene'));if(!$('#receiver-story').hidden&&!$('#receiver-letter').hidden)paginateLetter()});
-</script><script src="garden.js"></script><script src="garden-v2.js"></script><script src="garden-sound.js"></script>
+</script><script src="garden.js"></script><script src="garden-v2.js"></script>
 </body></html>
