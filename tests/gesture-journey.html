@@ -1,9 +1,17 @@
 <!doctype html><html lang="zh"><meta charset="utf-8"><title>Garden gesture regression</title>
 <style>body{font:15px system-ui;background:#f7f2f4;color:#50364f;margin:20px}main{display:flex;gap:24px;flex-wrap:wrap}iframe{width:390px;height:740px;border:1px solid #b5a0b6;border-radius:12px}article{width:450px}button{padding:12px 18px;background:#795982;color:white;border:0;border-radius:10px;margin:4px}pre{white-space:pre-wrap;line-height:1.65}</style>
-<h1>Garden gesture regression</h1><main><iframe id="device" src="../index.html" title="390px mobile preview"></iframe><article><button id="run">Run gesture journey</button><pre id="result">Ready</pre></article></main>
+<h1>Garden gesture regression</h1><main><iframe id="device" src="../index.html" title="390px mobile preview"></iframe><article><button id="run">Run gesture journey</button><button id="mixed">Preview mixed photo sizes</button><pre id="result">Ready</pre></article></main>
 <script>
 const frame=document.querySelector('iframe'),result=document.querySelector('pre'),run=document.querySelector('#run');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function enterMixed(d,w){
+ const q=s=>d.querySelector(s);
+ q('.garden-start').click();q('#next').click();q('#recipient').value='桃子';q('#recipient').dispatchEvent(new w.Event('input',{bubbles:true}));q('#done').click();
+ const dt=new w.DataTransfer(),sizes=[[300,500],[500,300],[400,400],[240,550],[550,240],[360,480],[300,300]],colors=['#e8b9cf','#a9c8d8','#e8d3a5','#bca9d8','#a6c8ac','#e9c6a6','#d5c0df'];
+ sizes.forEach(([width,height],i)=>dt.items.add(new w.File([`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="${colors[i]}"/><circle cx="${width/2}" cy="${height/2}" r="${Math.min(width,height)*.24}" fill="#fff4e5"/><text x="50%" y="50%" text-anchor="middle" font-size="26" fill="#674a66">${width} × ${height}</text></svg>`],'sample-'+i+'.svg',{type:'image/svg+xml'})));
+ q('#photo-input').files=dt.files;q('#photo-input').dispatchEvent(new w.Event('change',{bubbles:true}));
+}
+document.querySelector('#mixed').onclick=()=>{enterMixed(frame.contentDocument,frame.contentWindow);document.querySelector('#mixed').disabled=true;run.disabled=true;result.textContent='Mixed photo preview · refresh to run full regression.'};
 run.onclick=async()=>{
  run.disabled=true;result.textContent='Running…';const rows=[];
  try{
@@ -12,7 +20,13 @@ run.onclick=async()=>{
  const pos=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
  function pointer(el,type,x,y){el.dispatchEvent(new w.PointerEvent(type,{bubbles:true,pointerId:1,pointerType:'touch',isPrimary:true,button:0,clientX:x,clientY:y}))}
  function drag(el,dx,dy){const [x,y]=pos(el);pointer(el,'pointerdown',x,y);pointer(el,'pointermove',x+dx*.45,y+dy*.45);pointer(el,'pointermove',x+dx,y+dy);pointer(el,'pointerup',x+dx,y+dy)}
- click('.garden-start');click('#next');set('#recipient','桃子');set('#message','愿你每天都有花开');set('#sender','小雨');click('#done');const dt=new w.DataTransfer();for(let i=0;i<7;i++)dt.items.add(new w.File(['<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#d5c0df"/><circle cx="200" cy="150" r="76" fill="#f5dfca"/></svg>'],'sample.svg',{type:'image/svg+xml'}));q('#photo-input').files=dt.files;q('#photo-input').dispatchEvent(new w.Event('change',{bubbles:true}));await wait(160);ok(q('#photo-count').textContent==='6 / 6','upload capped at six');ok(q('#photo-preview .carousel-photo')&&d.querySelectorAll('#photo-preview .carousel-photo').length===6,'six preview frames');click('#to-cake-form');click('#cake-next');click('#voice-next');
+ enterMixed(d,w);await wait(350);
+ ok(q('#photo-count').textContent==='6 / 6','upload capped at six');ok(d.querySelectorAll('#photo-preview .carousel-photo').length===6,'six preview frames');
+ ok(q('#write-cover .cover-recipient').textContent.trim()==='To 桃子'&&!q('#write-cover .cover-message')&&!q('#write-cover .cover-sender'),'cover has only To recipient');
+ ok(q('#message').closest('.field').hidden&&q('#sender').closest('.field').hidden,'unnecessary cover fields hidden');
+ const frameRatios=scene=>[...d.querySelectorAll(scene+' .carousel-picture')].every(box=>{const im=box.querySelector('img');return im.naturalWidth&&Math.abs(box.clientWidth/box.clientHeight-im.naturalWidth/im.naturalHeight)<.04});
+ ok(frameRatios('#photo-preview'),'preview frames match all native photo ratios');
+ click('#to-cake-form');click('#cake-next');click('#voice-next');
  const message='愿你在新的日子里，拥有许多温柔和快乐。即使偶尔遇到不如意，也记得给自己一点时间。'.repeat(6).slice(0,300);
  set('#letter-text',message);click('#start-preview');await wait(500);
  ok(q('.secret-opening').dataset.phase==='gate'&&q('#open-card').hidden,'gate appears first; greeting hidden');
@@ -22,7 +36,7 @@ run.onclick=async()=>{
  ok(q('.secret-opening').dataset.phase==='bird','unlock reveals bird');await wait(700);ok(q('.garden-bird').naturalWidth>0,'bird art loaded');
  await wait(2200);ok(q('.secret-opening').hidden&&!q('#open-card').hidden,'bird automatically reveals personalized card');
  drag(q('#receiver-cover-art'),0,-85);await wait(2300);ok(!q('#receiver-story').hidden&&d.querySelectorAll('#photo-scene .carousel-photo').length===6,'six photos enter carousel');
- ok(q('#photo-scene .carousel-shell').naturalWidth>0,'carousel artwork loaded');
+ ok(q('#photo-scene .carousel-shell').naturalWidth>0,'carousel artwork loaded');ok(frameRatios('#photo-scene'),'receiver frames match native portrait, landscape and square ratios');
  const front=q('#photo-scene .carousel-photo[data-index="0"]'),scene=q('#photo-scene'),firstX=front.style.getPropertyValue('--cx');await wait(1800);ok(front.style.getPropertyValue('--cx')!==firstX,'carousel rotates automatically');const activeBefore=q('#photo-scene .carousel-photo[tabindex="0"]'),[ax,ay]=pos(activeBefore);pointer(activeBefore,'pointerdown',ax,ay);const heldX=front.style.getPropertyValue('--cx');await wait(500);ok(front.style.getPropertyValue('--cx')===heldX,'touch immediately pauses rotation');pointer(activeBefore,'pointermove',ax-130,ay);ok(front.style.getPropertyValue('--cx')!==heldX,'finger moves carousel');pointer(activeBefore,'pointerup',ax-130,ay);await wait(650);const active=q('#photo-scene .carousel-photo[tabindex="0"]');active.click();await wait(450);ok(q('.garden-lightbox').open,'tap opens photo lightbox');q('.garden-view-close').click();await wait(200);
  click('#receiver-photos .scroll-hint');await wait(2800);ok(q('#receiver-cake').classList.contains('delivery-arrived'),'kitten arrives after photo');
  ok(q('.closed-gift-art').naturalWidth>0&&q('.cat-sitting').naturalWidth>0,'intact wrapped gift and complete kitten artwork loaded');const parcel=q('.delivery-parcel'),[px,py]=pos(parcel);pointer(parcel,'pointerdown',px,py);pointer(parcel,'pointermove',px,py+80);ok(parseFloat(parcel.style.getPropertyValue('--ribbon-pull'))>.5,'ribbon follows downward pull');pointer(parcel,'pointerup',px,py+80);await wait(1550);ok(q('#receiver-cake').classList.contains('delivery-revealed'),'cake revealed');

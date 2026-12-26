@@ -5,6 +5,50 @@ window.gardenV2Art={"carousel":"data:image/webp;base64,UklGRpKJAgBXRUJQVlA4WAoAA
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mod=(v,n)=>((v%n)+n)%n;
  const art=window.gardenV2Art||{};
  const makeImage=(src,cls)=>{const im=new Image();im.alt='';im.draggable=false;im.className=cls;im.src=src;return im};
+ // Keep the existing form elements for legacy render hooks, but only ask for the name.
+ const rec=$('#recipient'),write=$('#screen-write');
+ for(const id of ['sender','message']){
+  const field=$('#'+id).closest('.field');field.hidden=true;field.style.display='none';
+ }
+ rec.placeholder='例如：桃子';
+ rec.closest('.field').querySelector('label').innerHTML='收卡人 <small>选填</small>';
+ $('#next').textContent='用这张封面 →';
+ $('#done').textContent='继续添加照片 →';
+ cover=function(){
+  const name=rec.value.trim().replace(/^to\s+/i,'').trim();
+  return '<img src="'+cards[selected].photo+'" alt="'+escapeHTML(cards[selected].name)+'生日贺卡">'+
+   (name?'<div class="cover-recipient cover-recipient-only'+([...name].length>9?' long-name':'')+'"><span class="cover-to">To</span> '+escapeHTML(name)+'</div>':'');
+ };
+ $('#write-cover').innerHTML=cover();
+ const renderCover=render;
+ render=function(){renderCover();if(page===1)$('#subheading').textContent='写下想送给的人。'};
+ $('#done').onclick=()=>showStage('photos');
+ const style=document.createElement('style');
+ style.textContent=`
+ .cover .cover-recipient.cover-recipient-only{font-size:4.8cqw;gap:.3em;letter-spacing:.04em}
+ .cover .cover-recipient-only.long-name{font-size:4cqw}
+ .cover-to{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;font-size:1.08em;flex:none}
+ #screen-write .preview-area .cover{width:min(68%,260px);flex:none}
+ #screen-write .form:before{content:"写给谁"}
+ #screen-write .form{padding-bottom:15px}
+ .memory-carousel .carousel-photo,#photo-preview.memory-carousel .carousel-photo{box-sizing:border-box;width:var(--frame-w,45%);height:var(--frame-h,44%);padding:5px;max-width:none;max-height:none}
+ .memory-carousel .carousel-picture{box-sizing:border-box;border:0;min-width:0;min-height:0;flex:1 1 100%;background:#fff6e8}
+ .memory-carousel .carousel-photo-img{object-fit:contain;width:100%;height:100%;display:block}
+ `;
+ document.head.append(style);
+ // Fit each real image inside its own maximum area, without padding a portrait into a landscape mat.
+ function sizeFrame(scene,card){
+  const im=card.querySelector('img'),w=scene.clientWidth,h=scene.clientHeight;
+  if(!w||!h||!im.naturalWidth||!im.naturalHeight)return;
+  const ratio=im.naturalWidth/im.naturalHeight;
+  const frameBorder=12,maxW=Math.max(1,w*.77-frameBorder),maxH=Math.max(1,h*.46-frameBorder);
+  const imageW=Math.min(maxW,maxH*ratio),imageH=imageW/ratio;
+  card.style.setProperty('--frame-w',(imageW+frameBorder)+'px');
+  card.style.setProperty('--frame-h',(imageH+frameBorder)+'px');
+  card.dataset.orientation=ratio>1.05?'landscape':ratio<.95?'portrait':'square';
+ }
+ function sizeFrames(scene){const d=sceneData.get(scene);if(d)d.items.forEach(card=>sizeFrame(scene,card))}
+
  function draw(scene,angle,animate=false){
   const data=sceneData.get(scene);if(!data||!data.items.length)return;
   const n=data.items.length,step=2*Math.PI/n;data.angle=angle;scene.classList.toggle('settling',animate);
@@ -56,13 +100,13 @@ window.gardenV2Art={"carousel":"data:image/webp;base64,UklGRpKJAgBXRUJQVlA4WAoAA
    const frame=document.createElement('button');frame.type='button';frame.className='carousel-photo';frame.dataset.index=i;frame.setAttribute('aria-label','放大照片 '+(i+1));
    const im=makeImage(p.url,'carousel-photo-img');im.alt='回忆照片 '+(i+1);
    const photoBox=document.createElement('span');photoBox.className='carousel-picture';photoBox.append(im);frame.append(photoBox);
-   scene.append(frame);return frame;
+   im.addEventListener('load',()=>sizeFrame(scene,frame));scene.append(frame);sizeFrame(scene,frame);return frame;
   });
   const nav=document.createElement('div');nav.className='carousel-photo-nav';nav.setAttribute('aria-label','照片切换');
   const prev=document.createElement('button'),next=document.createElement('button');prev.type=next.type='button';prev.textContent='‹';next.textContent='›';prev.setAttribute('aria-label','上一张');next.setAttribute('aria-label','下一张');prev.onclick=()=>settle(scene,Math.round(sceneData.get(scene).angle)-1);next.onclick=()=>settle(scene,Math.round(sceneData.get(scene).angle)+1);
   const dotbox=document.createElement('span');dotbox.className='carousel-photo-dots';const dots=items.map((_,i)=>{let d=document.createElement('button');d.type='button';d.setAttribute('aria-label','查看第 '+(i+1)+' 张');d.onclick=()=>{const a=sceneData.get(scene).angle;let delta=i-mod(Math.round(a),count);if(delta>count/2)delta-=count;if(delta< -count/2)delta+=count;settle(scene,Math.round(a)+delta)};dotbox.append(d);return d});
   if(count>1){nav.append(prev,dotbox,next);scene.append(nav)}
-  const data={items,dots,angle:0,drag:null,suppress:0,motion:null,nextAutoAt:performance.now()+850};sceneData.set(scene,data);draw(scene,0);requestAnimationFrame(()=>{const d=sceneData.get(scene);if(d)draw(scene,d.angle)});
+  const data={items,dots,angle:0,drag:null,suppress:0,motion:null,nextAutoAt:performance.now()+850};sceneData.set(scene,data);sizeFrames(scene);draw(scene,0);requestAnimationFrame(()=>{const d=sceneData.get(scene);if(d){sizeFrames(scene);draw(scene,d.angle)}});
  }
  for(const scene of scenes){
   scene.addEventListener('pointerdown',e=>{
@@ -87,9 +131,9 @@ window.gardenV2Art={"carousel":"data:image/webp;base64,UklGRpKJAgBXRUJQVlA4WAoAA
   scene.addEventListener('click',e=>{const d=sceneData.get(scene),card=e.target.closest('.carousel-photo');if(!card||!d)return;if(Date.now()<d.suppress){e.preventDefault();return}d.motion=null;d.nextAutoAt=performance.now()+3000;openKeepsake('photo',Number(card.dataset.index),card)});
   scene.addEventListener('keydown',e=>{const d=sceneData.get(scene);if(!d||d.items.length<2)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();settle(scene,Math.round(d.angle)+(e.key==='ArrowLeft'?-1:1))}});
   for(const type of ['touchstart','touchmove','touchend','touchcancel'])scene.addEventListener(type,e=>{if(sceneData.has(scene)&&!e.target.closest('.carousel-photo-nav'))e.stopPropagation()},{passive:true});
-  new ResizeObserver(()=>{const d=sceneData.get(scene);if(d&&!d.drag)draw(scene,d.angle)}).observe(scene);
+  new ResizeObserver(()=>{const d=sceneData.get(scene);if(d){sizeFrames(scene);if(!d.drag)draw(scene,d.angle)}}).observe(scene);
  }
- layoutMemories=function(scene){const d=sceneData.get(scene);if(d)draw(scene,d.angle)};
+ layoutMemories=function(scene){const d=sceneData.get(scene);if(d){sizeFrames(scene);draw(scene,d.angle)}};
  renderPhotos=function(){
   $('#photo-list').innerHTML=Array.from({length:6},(_,i)=>photos[i]?'<div class="photo-item"><img src="'+photos[i].url+'" alt="照片 '+(i+1)+'"><button type="button" data-remove="'+i+'" aria-label="删除照片 '+(i+1)+'">×</button></div>':'<button type="button" class="photo-add-slot" data-add="'+i+'" aria-label="添加照片">＋</button>').join('');
   $('#photo-count').textContent=photos.length+' / 6';build($('#photo-preview'));
